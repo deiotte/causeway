@@ -626,7 +626,7 @@
       "blocked_on": [
         "conformance-schema"
       ],
-      "$note": "Adoption-horizon arithmetic and waiver reading are not implemented; closure checks report unsupported when closed_against is older than the vendored spine."
+      "$note": "ADR 0071 implemented the seven repository-only checks with fixtures, and the adoption-horizon arithmetic and waiver reading with them: 15 of 29. Still open for the five checks that read a CI report (tests-with-source, known-vulnerabilities, static-analysis, sbom-drift, contract-tests) and for the §7 receipt; the nine that need a catalog, TA record or evidence store stay unsupported until those exist."
     },
     {
       "id": "build-dna-13",

@@ -7,6 +7,7 @@ spine_rows: [SA-5.10]
 approver:
   name: Marcus Hale
   role: AO
+  signed: 2026-06-01
 ---
 
 ## Decision

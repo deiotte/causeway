@@ -116,6 +116,8 @@ BUNDLE_FILES=(
   "tools/evaluate.py"
   # The register check, beside the parser it reuses. ADR 0067.
   "tools/check-register.py"
+  # The credential scan the evaluator's secrets-scan imports. ADR 0071.
+  "tools/scan-secrets.py"
   # The setup page and its tests. ADR 0052.
   "tools/setup/setup.py"
   "tools/setup/env_schema.py"

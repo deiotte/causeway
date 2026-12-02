@@ -35,13 +35,23 @@ cause. When adding a fixture, copy the baseline and change one thing.
 
 ## Scope, stated honestly
 
-`expectations.json` covers the **five checks in the Phase 1 vertical slice**, not
-all 27. The five were chosen to exercise every input class the slice needs —
-`repo-lock`, `repo-decisions`, `repo-manifests`, `system-record`, `repo-tree` —
-rather than to be representative of the standard.
+`expectations.json` covers **12 of the 29 checks**: the five in the Phase 1
+vertical slice, and the seven ADR 0071 added beside them. The five were chosen to
+exercise every input class the slice needs — `repo-lock`, `repo-decisions`,
+`repo-manifests`, `system-record`, `repo-tree` — rather than to be representative
+of the standard. The seven read those same classes plus `gate-config`
+(`ato-gate.json`): `secrets-scan`, `waiver-expiry`, `waiver-horizon-60d`,
+`as-built-notification`, `adoption-horizon-60d`, `dr-plan-of-record` and
+`ao-signature-sa510`.
 
-The remaining 22 get fixtures as engines implement them. A fixture with no engine
-executing it is an untested assertion that reads like a guarantee, and shipping 27
+Because `dr-plan-of-record` blocks at G2 and every fixture resolves to G2, every
+fixture carries an SA-7.4 ADR naming its DR posture, and `missing-dr-plan` is the
+one without it. `committed-secret` holds AWS's documented example access key ID,
+which no one was ever issued; the standard's own scan suppresses it by
+fingerprint in `tools/secret-scan-allow.json`, and an engine must find it.
+
+The remaining 17 get fixtures as engines implement them. A fixture with no engine
+executing it is an untested assertion that reads like a guarantee, and shipping 29
 of those would make this directory worse than empty.
 
 ## The pinned evaluation date

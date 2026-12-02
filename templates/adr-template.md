@@ -13,6 +13,8 @@ revisit_if:             # the condition that would legitimately reopen this. too
 approver:               # required only for the eight dagger rows
   name:
   role:
+  signed:               # SA-5.10 only: the date the AO signed (YYYY-MM-DD). A named
+                        # approver is not a signature; ao-signature-sa510 reads this.
 supersedes:
 superseded_by:
 supersession_cause:     # S1..S5 — required when supersedes is non-empty. See AGENTS.md §8.

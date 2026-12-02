@@ -573,6 +573,29 @@ check("corrects and corrected_by name each other", not one_sided,
       "; ".join(sorted(one_sided)))
 
 
+# ── 12b. The spine history the adoption horizon reads ───────────────────────
+#
+# gate/profiles.json spine_history says which revision added which row and when
+# it was released (ADR 0071). The evaluator starts every adoption clock from it,
+# so a row it names that the spine does not have, or a history that stops short of
+# the version in force, would start a clock nobody can check.
+
+_hist = (profiles.get("spine_history") or {}).get("versions") or []
+_hist_versions = [str(v.get("version")) for v in _hist]
+check("spine_history ends at the spine version in force",
+      bool(_hist_versions) and _hist_versions[-1] == profiles["spine_version"],
+      f"history ends at {_hist_versions[-1] if _hist_versions else 'nothing'}, "
+      f"spine is {profiles['spine_version']}")
+_hist_rows = [r for v in _hist for r in v.get("added", [])]
+check("every row spine_history says was added is a spine row, once",
+      all(r in set(unique_rows) for r in _hist_rows) and len(_hist_rows) == len(set(_hist_rows)),
+      f"rows: {_hist_rows}")
+check("every spine_history version that added rows has a release date",
+      all(re.fullmatch(r"\d{4}-\d{2}-\d{2}", str(v.get("released") or ""))
+          for v in _hist if v.get("added")),
+      "a version that added rows has no released date to start the clock")
+
+
 # ── 13. Conformance fixtures tie to the expectations file ───────────────────
 
 try:
@@ -640,7 +663,14 @@ if expectations:
         # written, which is the point at which it is cheap to add.
         blocking_verdicts = {v for v, meta in checks["verdicts"].items()
                              if v != "$comment" and meta.get("blocking")}
-        has_hard = any(v in blocking_verdicts for v in expect["checks"].values())
+        # `error` and `unsupported` block only where the check's cell at the
+        # fixture's profile is block (checks.json verdicts). A warn-cell check
+        # that cannot run is reported and does not stop the run. ADR 0071.
+        fx_profile = (fx.get("resolves") or {}).get("profile")
+        cells = {c["id"]: c for c in profiles["checks"]}
+        has_hard = any(v in blocking_verdicts
+                       and cells.get(cid, {}).get(fx_profile, "block") == "block"
+                       for cid, v in expect["checks"].items())
         has_fail = "fail" in expect["checks"].values()
         if has_hard or has_fail:
             check(f"fixture {fid} claims a non-zero exit for its blocking verdict",
