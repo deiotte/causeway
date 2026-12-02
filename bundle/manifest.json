@@ -7,7 +7,7 @@
     "spine_version": "0.8",
     "gate_config_version": "0.9"
   },
-  "digest": "sha256:40aae9ee8c8a0baf3055de422bfa33b54670bab4e14d5e2c3135b06d8bb55031",
+  "digest": "sha256:f5d1669a77ace92c0403ecfa5576e75c3875e7cd6d2f5e69ab26de5be846d1cb",
   "digest_algorithm": "sha256-of-sorted-file-digest-lines",
   "files": [
     { "path": "AGENTS.md", "sha256": "f55d6590df85e9f214f53c11a78d9dd486452d96f860db50fb4cf56783a4a7a4" },
@@ -27,7 +27,7 @@
     { "path": "docs/build-dna/08-adr-discipline.md", "sha256": "7abff43db614c6632dd91985692dedfd37918ca5ff7a47acbb848d32ed9a49c2" },
     { "path": "docs/build-dna/09-guidance-versus-enforcement.md", "sha256": "636c17febe6d154bd64a282f01e24f6862bf250f2fea1faa4638db3761f1356b" },
     { "path": "docs/build-dna/10-fun-clause.md", "sha256": "baf999ebac66f18fca1f6df592cbc513416a1ab47416f25a915f6394906035ac" },
-    { "path": "docs/build-dna/open-items.md", "sha256": "6fa81a72bc6a3f300aeec04d001c1bdef6705e9d4885e66cda661e4b270378b2" },
+    { "path": "docs/build-dna/open-items.md", "sha256": "624f51e019561ea7fa2f6ab1194c067c177e8b306a0bcc4d157d66741e1dc410" },
     { "path": "gate/checks.json", "sha256": "8a3979108fe3dcf39cb4e924bb81f768e7a01b30d2986f8aa66039ec885a3cda" },
     { "path": "gate/gate-configuration.md", "sha256": "4a4b6f68c60da0d1fe69c9f3f6b5afc5dbe4f9c01087b45592deec8d270572b7" },
     { "path": "gate/profiles.json", "sha256": "ff83957384ba52d2afa637fe09a0b0692976e89f98dd34ba6f9f1e73c2954373" },
@@ -62,7 +62,7 @@
     { "path": "tools/check-drift.sh", "sha256": "d787ad5df079693a35a44a7cad28b133b524a53aeddca354e99e0be59635b75f" },
     { "path": "tools/check-register.py", "sha256": "fb7aa90171163f52c86eea536e33ca9df38962fe2b1731e0e822f07948074870" },
     { "path": "tools/doctor.sh", "sha256": "9fe0d77562eee8f054bd20113844355b025840f40de64c10485faa12d51c1b4f" },
-    { "path": "tools/evaluate.py", "sha256": "e0b6f468a4f3c838defe7dfdc7ffd31c4f96e40290abee0ee4bcce7de772a763" },
+    { "path": "tools/evaluate.py", "sha256": "4dd61ff37c713a3bea852d403b7fd7d99ff7b7fc3090940bb1b855931c5f2786" },
     { "path": "tools/field-notes.sh", "sha256": "483ac26d781815d43ad66a1b4e21737ab69f74461f2bd51601588f4551f2af16" },
     { "path": "tools/impact.sh", "sha256": "25dccca3f9b8a9b0cafc2a31cd679db6ffcd6d1c86bd5d1163eb5517b821612d" },
     { "path": "tools/recon/recon.html", "sha256": "f3564cbe1a763812286e15ce10f05ce8142627b059e7de6a274521665db00af7" },

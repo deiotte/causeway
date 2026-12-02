@@ -33,6 +33,31 @@ For the next minor release, since it now adds capability. Nothing anyone owes
 changes: no gate check, verdict, input contract, profile cell or spine row moves.
 Gate configuration stays at 0.9, the spine at 0.8, and Build DNA at 2.0.
 
+### The reference evaluator runs 20 of the 29 checks and writes the receipt (ADR 0072)
+
+Up from 15. The five added read reports the project's CI already writes. They sit
+under `evidence/` by default, and `ato-gate.json` `paths` can move any of them.
+
+- **`sbom-drift`** compares `evidence/sbom.json` with the committed
+  `evidence/sbom-baseline.json` (CycloneDX or SPDX JSON) by component identity. The
+  build's own root component is not counted.
+- **`known-vulnerabilities`** reads `evidence/vulnerabilities.json`, one small shape
+  a scanner's output converts to in a few lines, because no scanner format carries
+  the date a match was first seen. A match with no `first_seen` takes the earliest
+  date a receipt recorded for it. `vulnerability_windows` can shorten a window, never
+  lengthen one.
+- **`static-analysis`** reads SARIF 2.1.0. An error suppressed without a
+  justification still counts.
+- **`contract-tests`** reads JUnit XML from `evidence/contract-tests/`.
+- **`tests-with-source`** diffs `HEAD` against `--base REF`, or the pull request's
+  base on GitHub. Without a base it is `unsupported`.
+- **`--receipt`** writes the §7 receipt to `evidence/sbom-runs/`. It is opt-in.
+- **Conformance grows from 17 fixtures over 12 checks to 23 over 16.** Every fixture
+  gains an `evidence/` directory.
+
+Build DNA open item 12 stays open for a changeset fixture and the nine checks that
+need a catalog, a Tactical Authorization record or an evidence store.
+
 ### The reference evaluator runs 15 of the 29 checks (ADR 0071)
 
 Up from 8. The seven added are the ones the repository alone can answer, and three

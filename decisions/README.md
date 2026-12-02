@@ -146,6 +146,7 @@ What an engine owes, what it reads, and how a check earns the right to block.
 | [0033](0033-read-release-evidence-not-tag-topology.md) | Read release evidence, not tag topology | Accepted |
 | [0063](0063-ship-a-reference-evaluator-and-report-coverage.md) | Ship a reference evaluator for a slice of the gate, and make doctor report coverage beside setup | Accepted |
 | [0071](0071-evaluate-the-checks-the-repository-can-answer.md) | Evaluate the seven checks the repository can answer — secrets, waivers, as-built notice, the adoption horizon, the DR plan and the AO signature | Accepted |
+| [0072](0072-read-the-reports-ci-already-writes-and-write-the-receipt.md) | Read the reports CI already writes — SBOM drift, known vulnerabilities, static analysis, contract tests, tests with source — and write the receipt | Accepted |
 
 ### Platform overlays
 

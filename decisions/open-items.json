@@ -626,7 +626,7 @@
       "blocked_on": [
         "conformance-schema"
       ],
-      "$note": "ADR 0071 implemented the seven repository-only checks with fixtures, and the adoption-horizon arithmetic and waiver reading with them: 15 of 29. Still open for the five checks that read a CI report (tests-with-source, known-vulnerabilities, static-analysis, sbom-drift, contract-tests) and for the §7 receipt; the nine that need a catalog, TA record or evidence store stay unsupported until those exist."
+      "$note": "ADR 0071 added the seven repository-only checks with fixtures, and the adoption-horizon arithmetic and waiver reading with them. ADR 0072 added the five CI-report checks and the §7 receipt: 20 of 29. Open because tests-with-source cannot have a conformance fixture until expectations.json can express a changeset (conformance-schema), and because nine checks need a catalog, TA record or evidence store that does not exist."
     },
     {
       "id": "build-dna-13",

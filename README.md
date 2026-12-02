@@ -8,7 +8,7 @@ Working code leaves questions unanswered. Can the data leave this environment? W
 
 Causeway puts those answers beside the code, links them, and defines checks that a separate evaluator can apply. You do more explicit thinking and recordkeeping up front so future work has something reliable to build on.
 
-**Status:** the standard, installer, diagnostics, change-impact tool, conformance fixtures, and a reference evaluator for a slice of the gate are implemented. The reference evaluator runs 15 of the 29 checks and reports the rest as unsupported; a conforming engine for the whole contract does not exist yet. Reduced rework, faster delivery, and successful independent adoption remain unmeasured.
+**Status:** the standard, installer, diagnostics, change-impact tool, conformance fixtures, and a reference evaluator for a slice of the gate are implemented. The reference evaluator runs 20 of the 29 checks and reports the rest as unsupported; a conforming engine for the whole contract does not exist yet. Reduced rework, faster delivery, and successful independent adoption remain unmeasured.
 
 ## Why develop this way?
 
@@ -141,8 +141,8 @@ Measure the trial: onboarding effort, monthly upkeep, a decision the intake chan
 | Shared engineering instructions | Build DNA, topic rules, coding-tool pointers | Instructions cannot enforce agent behavior or approve a release |
 | Distribution | Manifest, pinning, drift detection, signed-release verification, installer, starter upgrades | Integrity checks cover specified surfaces; handled rollback does not establish crash-atomic installation |
 | Ongoing maintenance | Adoption doctor, constraint-impact reports, field-note queue | Advisory reports depend on the records supplied; no automatic disposition or design change |
-| Product evaluation | 29 check definitions, 16 input classes, four profiles, eight verdicts, receipt contract; `tools/evaluate.py`, a reference evaluator for 15 checks | The reference evaluator writes no receipt and reports 14 checks unsupported; a full engine and evidence infrastructure belong elsewhere |
-| Evaluator conformance | 17 fixtures over 12 checks | They do not establish compatibility across all 29 checks |
+| Product evaluation | 29 check definitions, 16 input classes, four profiles, eight verdicts, receipt contract; `tools/evaluate.py`, a reference evaluator for 20 checks that writes the §7 receipt | The reference evaluator reports 9 checks unsupported; a full engine and evidence infrastructure belong elsewhere |
+| Evaluator conformance | 23 fixtures over 16 checks | They do not establish compatibility across all 29 checks |
 | ServiceNow | Optional responsibility/evidence mapping and JSON projection; overlay 1.14 | No ServiceNow connector, ATF runner, Instance Scan collector, or complete evidence-to-receipt integration |
 
 Profiles derive from architectural tier and criticality, rather than being selected independently. The current Decision Spine is 0.8 and gate configuration is 0.9. Required checks that cannot execute must not be represented as success. `tests-with-source` remains advisory at every profile.
@@ -155,7 +155,7 @@ Review date: **2026-10-30**. Security-review baseline: [`5e74d00`](https://githu
 
 | Locally executed evidence | Result | What it supports |
 |---|---|---|
-| `tools/validate.py` | 1137 assertions passed | Internal agreement among the standard's artifacts and guarded references |
+| `tools/validate.py` | 1338 assertions passed | Internal agreement among the standard's artifacts and guarded references |
 | Bundle and adapter checks | Passed | Manifest reproduction and shipped skill pointers |
 | Setup parser, launch, HTTP, and file-write tests | 50 run; one expected skip, no failures | Covered loopback-origin checks, token handling, private atomic writes, `.env` git exclusion, and existing setup behavior |
 | Credential scan / release-authorization suites | 21 / 14 passed; no failures | Synthetic provider-shaped fixtures found in tree and history without echoing them; suppressions exact and named; only a stable release tag on main is authorized. The scan of this repository's tree and history found nothing. Repository settings that hold the signing key (ADR 0054) are not verifiable from a checkout |
