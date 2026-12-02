@@ -1005,6 +1005,11 @@ def check_tests_with_source(ctx):
         return excluded(ctx, "tests-with-source", "unsupported", {
             "reason": "no base to compare against: pass --base REF (CI on a pull request sets "
                       "GITHUB_BASE_REF, which is read when --base is absent)"})
+    if ctx.get("base_implicit") and git_out(ctx["project"], "rev-parse", "--verify", "--quiet",
+                                            f"{base}^{{commit}}") is None:
+        return excluded(ctx, "tests-with-source", "unsupported", {
+            "reason": f"GITHUB_BASE_REF names {base}, which this checkout does not have: "
+                      "fetch the base branch (actions/checkout fetch-depth: 0) or pass --base REF"})
     out = git_out(ctx["project"], "diff", "--relative", "--name-status", "-M", f"{base}...HEAD")
     if out is None:
         return "error", {"reason": f"git could not diff {base}...HEAD here"}
@@ -1093,7 +1098,7 @@ def verdict(outcome: str, cell: str) -> tuple[str, bool]:
 
 
 def evaluate(project: Path, std: dict, today: date, scope=None, gate_config: Path | None = None,
-             base: str | None = None) -> dict:
+             base: str | None = None, base_implicit: bool = False) -> dict:
     report = {"project": str(project), "evaluated_at": today.isoformat(),
               "engine": "causeway-reference-evaluator", "partial": True, "checks": {}}
     codes = []
@@ -1106,7 +1111,8 @@ def evaluate(project: Path, std: dict, today: date, scope=None, gate_config: Pat
         return report
     adrs, unreadable = read_adrs(project)
     ctx = {"project": project, "std": std, "today": today, "system": system,
-           "klass": klass, "adrs": adrs, "unreadable": unreadable, "gate": gate, "base": base}
+           "klass": klass, "adrs": adrs, "unreadable": unreadable, "gate": gate, "base": base,
+           "base_implicit": base_implicit}
     report.update(tier=tier, criticality_class=klass, profile=profile)
     for cid in (scope or std["order"]):
         cell = std["cells"].get(cid, {}).get(profile, "skip")
@@ -1329,7 +1335,8 @@ def main(argv: list[str]) -> int:
     gc = Path(opts["--gate-config"]).resolve() if opts.get("--gate-config") else None
     base = opts.get("--base") or (f"origin/{os.environ['GITHUB_BASE_REF']}"
                                   if os.environ.get("GITHUB_BASE_REF") else None)
-    report = evaluate(project, std, today, gate_config=gc, base=base)
+    report = evaluate(project, std, today, gate_config=gc, base=base,
+                      base_implicit=bool(base) and not opts.get("--base"))
     if opts.get("--receipt") and "error" not in report:
         written = write_receipt(receipt(report, std, std_root, project), project,
                                 read_gate_config(project, gc))

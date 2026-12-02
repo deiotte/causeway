@@ -14,6 +14,8 @@ set -euo pipefail
 STANDARD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
+# CI on a pull request sets GITHUB_BASE_REF; every case here states its own base.
+unset GITHUB_BASE_REF
 EVAL=(python3 -I "$STANDARD_DIR/tools/evaluate.py" --standard "$STANDARD_DIR")
 
 PASS=0
@@ -566,6 +568,12 @@ printf '# notes\n' > "$G/NOTES.md"; gq add -A; gq commit -qm "delete, rename, ve
 "${EVAL[@]}" "$G" --date 2026-11-17 --json > "$WORK/t.json" || true
 [ "$(jq_ "$WORK/t.json" "d['checks']['tests-with-source']['verdict']")" = unsupported ] \
   && ok "tests-with-source: with no base to compare against it is unsupported" || bad "no base" "$(jq_ "$WORK/t.json" "d['checks']['tests-with-source']")"
+GITHUB_BASE_REF=no-such-branch "${EVAL[@]}" "$G" --date 2026-11-17 --json > "$WORK/t.json" || true
+[ "$(jq_ "$WORK/t.json" "d['checks']['tests-with-source']['verdict']")" = unsupported ] \
+  && ok "tests-with-source: a GITHUB_BASE_REF this checkout lacks is unsupported, not an error" || bad "missing implicit base" "$(jq_ "$WORK/t.json" "d['checks']['tests-with-source']")"
+"${EVAL[@]}" "$G" --date 2026-11-17 --base no-such-branch --json > "$WORK/t.json" || true
+[ "$(jq_ "$WORK/t.json" "d['checks']['tests-with-source']['verdict']")" = error ] \
+  && ok "tests-with-source: an explicit --base that does not resolve is an error" || bad "missing explicit base" "$(jq_ "$WORK/t.json" "d['checks']['tests-with-source']")"
 gq tag v1.0.0
 [ "$(tw "['evidence']['release_proof']")" = lightweight-tag ] && [ "$(tw "['evidence']['release_state']")" = released ] \
   && ok "release_state: a lightweight tag (what the GitHub web page makes) is a release" || bad "lightweight tag" "$(tw "['evidence']")"

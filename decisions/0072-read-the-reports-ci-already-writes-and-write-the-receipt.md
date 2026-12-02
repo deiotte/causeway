@@ -95,8 +95,9 @@ sits in a repository, and for vulnerabilities it deliberately names no scanner.
    `origin/$GITHUB_BASE_REF` on a GitHub pull request. Paths in `.causeway-lock`,
    the usual vendored directories and generated patterns (plus
    `ato-gate.json` `paths.generated`) count as neither source nor test. Pure
-   deletions and 100%-similarity renames are subtracted. With no base it is
-   `unsupported`.
+   deletions and 100%-similarity renames are subtracted. With no base, or a
+   `GITHUB_BASE_REF` the checkout does not hold, it is `unsupported`; a `--base` the
+   project named and git cannot resolve is an `error`.
 8. **A live `ato-gate.json` exclusion waives** the two checks whose waiver form is
    a gate exclusion, `tests-with-source` and `contract-tests`. Waiver ADRs for the
    other three are not read: which match or which drift a row waiver covers is not

@@ -7,7 +7,7 @@
     "spine_version": "0.8",
     "gate_config_version": "0.9"
   },
-  "digest": "sha256:f5d1669a77ace92c0403ecfa5576e75c3875e7cd6d2f5e69ab26de5be846d1cb",
+  "digest": "sha256:28f7f17a88ee7f85e2ba39336a495e02b2b0887a0b25934e159fa608775b842a",
   "digest_algorithm": "sha256-of-sorted-file-digest-lines",
   "files": [
     { "path": "AGENTS.md", "sha256": "f55d6590df85e9f214f53c11a78d9dd486452d96f860db50fb4cf56783a4a7a4" },
@@ -62,7 +62,7 @@
     { "path": "tools/check-drift.sh", "sha256": "d787ad5df079693a35a44a7cad28b133b524a53aeddca354e99e0be59635b75f" },
     { "path": "tools/check-register.py", "sha256": "fb7aa90171163f52c86eea536e33ca9df38962fe2b1731e0e822f07948074870" },
     { "path": "tools/doctor.sh", "sha256": "9fe0d77562eee8f054bd20113844355b025840f40de64c10485faa12d51c1b4f" },
-    { "path": "tools/evaluate.py", "sha256": "4dd61ff37c713a3bea852d403b7fd7d99ff7b7fc3090940bb1b855931c5f2786" },
+    { "path": "tools/evaluate.py", "sha256": "2afe6a40b44a178896f21b04ac198f0b2f7b53a4e35405a8f0b39461a181adb8" },
     { "path": "tools/field-notes.sh", "sha256": "483ac26d781815d43ad66a1b4e21737ab69f74461f2bd51601588f4551f2af16" },
     { "path": "tools/impact.sh", "sha256": "25dccca3f9b8a9b0cafc2a31cd679db6ffcd6d1c86bd5d1163eb5517b821612d" },
     { "path": "tools/recon/recon.html", "sha256": "f3564cbe1a763812286e15ce10f05ce8142627b059e7de6a274521665db00af7" },
