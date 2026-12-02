@@ -29,9 +29,42 @@ at the time, because none were.
 
 ## Unreleased
 
-For the next patch release. The register check v3.1.0 shipped disagreed with three
-records that were correct. Nothing anyone owes changes: no gate check, verdict, input
-contract, profile cell or spine row moves, and Build DNA stays at 2.0. ADR 0070.
+For the next minor release, since it now adds capability. Nothing anyone owes
+changes: no gate check, verdict, input contract, profile cell or spine row moves.
+Gate configuration stays at 0.9, the spine at 0.8, and Build DNA at 2.0.
+
+### The reference evaluator runs 15 of the 29 checks (ADR 0071)
+
+Up from 8. The seven added are the ones the repository alone can answer, and three
+of them block at every profile, so a G0 project can now get a clean exit.
+
+- **`secrets-scan`** runs `tools/scan-secrets.py`, now vendored beside the evaluator
+  (the bundle grows from 62 to 63 files). Suppressions come from the project's own
+  `tools/secret-scan-allow.json`; findings print rule and fingerprint, never text.
+- **`waiver-expiry`** and **`waiver-horizon-60d`** read waiver ADRs and the dated
+  exclusions in `ato-gate.json` (project root, or `--gate-config PATH`). A waiver
+  holds through its expiry date; one with no valid expiry counts as expired.
+- **`as-built-notification`** blocks an `as_built.exposure: true` whose `notified`
+  block lacks a name, a role or a date.
+- **The adoption horizon.** `gate/profiles.json` gains `spine_history`: the rows each
+  spine version added and the date it was released. The closure checks report a
+  newly owed row inside its deadline in `rows_in_adoption` and downgrade the block to
+  a warning while those are the only gaps; `adoption-horizon-60d` warns 60 days
+  ahead. A `closed_against` the history cannot resolve is `unsupported`.
+- **`dr-plan-of-record`** needs an Accepted SA-7.4 ADR naming backup-restore,
+  active-passive or active-active.
+- **`ao-signature-sa510`** reads a new `approver.signed` date on the SA-5.10 ADR,
+  beside the AO's name. `templates/adr-template.md` carries the field.
+- **An `error` blocks with exit 1**, never with the check's own 2 or 3.
+- **Conformance grows from 9 fixtures over 5 checks to 17 over 12.** Every fixture
+  gains an SA-7.4 ADR, because every fixture resolves to G2.
+
+Build DNA open item 12 stays open for the five checks that read a CI report and for
+the receipt.
+
+### The register check reads what projects write (ADR 0070)
+
+The register check v3.1.0 shipped disagreed with three records that were correct.
 
 - **Ranges under *Unused numbers* count.** `0001 to 0008`, `0001–0008` and the like
   now cover every number between their ends. v3.1.0 found only the two ends and warned
@@ -45,6 +78,10 @@ contract, profile cell or spine row moves, and Build DNA stays at 2.0. ADR 0070.
 
 **Upgrading.** Re-sync from the next release's archive with the `causeway-upgrade`
 skill. `upgrade-starters.sh` offers the one-line change to `decisions/open-items.json`.
+An SA-5.10 ADR wants an `approver.signed` date (see `templates/adr-template.md`), and a
+G2 or G3 system wants an SA-7.4 ADR that names its posture. If the evaluator runs in your CI,
+expect up to seven new findings on the first run; it stays warn-only unless you made
+it blocking.
 
 ---
 

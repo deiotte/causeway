@@ -68,7 +68,7 @@
     },
     {
       "pattern": "tools/secret-scan-allow.json",
-      "reason": "Suppressions for tools/scan-secrets.py, this repository's own merge-blocking credential scan (ADR 0054). Governs this repository's history; a consumer runs its own scanner under rules/secrets.md and keeps its own suppressions."
+      "reason": "Suppressions for tools/scan-secrets.py, this repository's own merge-blocking credential scan (ADR 0054). Governs this repository's history. A consumer gets tools/scan-secrets.py vendored beside the evaluator (ADR 0071), and keeps its own suppressions at the same path in its own tree, which this file never reaches."
     },
     {
       "pattern": "tools/*.py",

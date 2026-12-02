@@ -1,0 +1,7 @@
+{
+  "id": "adoption-in-horizon",
+  "tier": "mission",
+  "criticality_class": "C2",
+  "composition-state": "catalog-composed",
+  "spine": { "closed_against": "0.4", "closure_ref": "decisions/" }
+}

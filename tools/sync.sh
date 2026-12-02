@@ -153,6 +153,9 @@ VENDORED=(
   # The register check. Runs in the consuming project and reads evaluate.py's
   # parser, so it travels beside it. ADR 0067.
   "tools/check-register.py"
+  # The credential scan secrets-scan runs. Beside the evaluator that imports it,
+  # so a project's gate reads the same rules the standard's own CI does. ADR 0071.
+  "tools/scan-secrets.py"
   "gate/profiles.json"
   "gate/checks.json"
   "gate/gate-configuration.md"

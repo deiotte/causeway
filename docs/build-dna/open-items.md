@@ -164,14 +164,19 @@ comes to reference a different item than the one it closed.
    item closes against a second adopter's report, the same shape items 4 and 8
    wait on, or a field note that names a case the four rules do not cover.
 12. **The reference evaluator covers a slice, not the contract.** `tools/evaluate.py`
-   (ADR 0063) implements the five checks the conformance fixtures pin and the three
-   closure checks, and reports every other check as `unsupported`. It does not
-   implement the adoption-horizon arithmetic: where `system.json` records a
-   `closed_against` older than the vendored spine, it cannot tell a newly added row
-   inside its horizon from one that is owed, so the three closure checks report
-   `unsupported` rather than guess. It also takes no waiver into account yet. The
-   item closes when the horizon arithmetic and waiver reading land with fixtures
-   of their own, which is the shape `conformance/README.md` asks of every check.
+   (ADR 0063) implemented the five checks the conformance fixtures pin and the three
+   closure checks. ADR 0071 added the seven that read only the repository and
+   `ato-gate.json` (`secrets-scan`, `waiver-expiry`, `waiver-horizon-60d`,
+   `as-built-notification`, `adoption-horizon-60d`, `dr-plan-of-record`,
+   `ao-signature-sa510`), with fixtures of their own, and with them the
+   adoption-horizon arithmetic and waiver reading this item first asked for. That
+   is 15 of 29. The other 14 are still reported `unsupported`: five read a report
+   the project's CI produces (`tests-with-source`, `known-vulnerabilities`,
+   `static-analysis`, `sbom-drift`, `contract-tests`), and nine need a catalog, a
+   Tactical Authorization record or an evidence store that does not exist yet. The
+   evaluator also writes no receipt. The item closes when the five CI-report checks
+   land with fixtures and the evaluator writes the §7 receipt; the nine that need
+   outside systems are reported `unsupported` honestly until those systems exist.
 13. **A second ADR register cannot be read.** One adopting project keeps 73
    architecture ADRs in a separate concept-documents register, declared on purpose, so the spine, `impact.sh`
    and the evaluator see none of them. The backfill skill (ADR 0064) works around

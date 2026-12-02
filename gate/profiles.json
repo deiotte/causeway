@@ -78,6 +78,19 @@
     { "id": "known-vulnerabilities", "G0": "warn",  "G1": "warn",  "G2": "warn",  "G3": "warn"  },
     { "id": "static-analysis",       "G0": "warn",  "G1": "warn",  "G2": "warn",  "G3": "warn"  }
   ],
+  "spine_history": {
+    "$comment": "Which spine revision added which row, and the date that revision was released. The adoption-horizon arithmetic (gate-configuration.md §4) needs both, and until ADR 0071 they lived only in the change notes at the top of spine.md, where no tool could read them. A version listed with no rows added no row; one that is not listed is history nothing here can resolve, and a system that closed against it gets unsupported rather than a guess.",
+    "$released": "The release date is the date of the ADR that added the rows: 0.6 is the date spine.md's own worked example gives (2026-08-08), and it is ADR 0004's date, so 0.5 takes ADR 0002's. The clock starts here, not at the date a project synced.",
+    "$not_modelled": "The v0.5 correction that put SA-9.3 in the short form widened who owes a row rather than adding one. spine.md says a C3 system owes it 'at its next review', not on a horizon, so it is not listed and is owed now — the strict default.",
+    "versions": [
+      { "version": "0.3", "released": null,         "added": [] },
+      { "version": "0.4", "released": null,         "added": [] },
+      { "version": "0.5", "released": "2026-08-05", "added": ["SA-5.14"] },
+      { "version": "0.6", "released": "2026-08-08", "added": ["SA-5.15", "SA-5.16"] },
+      { "version": "0.7", "released": null,         "added": [] },
+      { "version": "0.8", "released": null,         "added": [] }
+    ]
+  },
   "named_approver_rows": [
     "SA-1.8", "SA-1.9", "SA-2.11", "SA-5.7", "SA-5.10", "SA-5.13", "SA-5.16",
     "SA-9.4"

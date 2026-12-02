@@ -10,9 +10,16 @@
       "named-approvers",
       "dependency-provenance",
       "composition-state",
-      "install-scripts"
+      "install-scripts",
+      "secrets-scan",
+      "waiver-expiry",
+      "waiver-horizon-60d",
+      "as-built-notification",
+      "adoption-horizon-60d",
+      "dr-plan-of-record",
+      "ao-signature-sa510"
     ],
-    "$comment": "The Phase 1 vertical slice. These five were chosen to cover every input class the slice needs — repo-lock, repo-decisions, repo-manifests, system-record and repo-tree — rather than to be representative. Fixtures for the remaining 22 checks land as those checks are implemented; a fixture with nothing executing it is an untested assertion."
+    "$comment": "The Phase 1 vertical slice, then Group A. The first five were chosen to cover every input class the slice needs — repo-lock, repo-decisions, repo-manifests, system-record and repo-tree — rather than to be representative. ADR 0071 added the seven checks that read only those same classes plus gate-config (ato-gate.json): secrets-scan, the two waiver checks, as-built-notification, adoption-horizon-60d, dr-plan-of-record and ao-signature-sa510. Every fixture carries an SA-7.4 ADR naming its DR posture from then on, because dr-plan-of-record blocks at G2 and every fixture resolves to G2. Fixtures for the remaining checks land as those checks are implemented; a fixture with nothing executing it is an untested assertion."
   },
   "exit_code_precedence": [
     4,
@@ -38,7 +45,14 @@
           "named-approvers": "pass",
           "dependency-provenance": "pass",
           "composition-state": "pass",
-          "install-scripts": "pass"
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable"
         }
       }
     },
@@ -57,7 +71,14 @@
           "named-approvers": "fail",
           "dependency-provenance": "pass",
           "composition-state": "pass",
-          "install-scripts": "pass"
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable"
         },
         "evidence": {
           "named-approvers": {
@@ -83,7 +104,14 @@
           "named-approvers": "pass",
           "dependency-provenance": "pass",
           "composition-state": "pass",
-          "install-scripts": "pass"
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable"
         },
         "evidence": {
           "standard-currency": {
@@ -107,7 +135,14 @@
           "named-approvers": "pass",
           "dependency-provenance": "pass",
           "composition-state": "pass",
-          "install-scripts": "pass"
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable"
         }
       }
     },
@@ -126,7 +161,14 @@
           "named-approvers": "pass",
           "dependency-provenance": "fail",
           "composition-state": "pass",
-          "install-scripts": "pass"
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable"
         },
         "evidence": {
           "dependency-provenance": {
@@ -155,7 +197,14 @@
           "named-approvers": "pass",
           "dependency-provenance": "pass",
           "composition-state": "pass",
-          "install-scripts": "fail"
+          "install-scripts": "fail",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable"
         },
         "evidence": {
           "install-scripts": {
@@ -181,7 +230,14 @@
           "named-approvers": "pass",
           "dependency-provenance": "pass",
           "composition-state": "fail",
-          "install-scripts": "pass"
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable"
         },
         "evidence": {
           "composition-state": {
@@ -192,7 +248,7 @@
     },
     {
       "id": "evaluator-error",
-      "description": "An ADR that is not decodable as UTF-8. The check cannot read the decisions directory reliably, so it must report `error` and block — this is the fixture that fails an engine which reduces exceptions to warnings.",
+      "description": "An ADR that is not decodable as UTF-8. The check cannot read the decisions directory reliably, so it must report `error` and block — this is the fixture that fails an engine which reduces exceptions to warnings. Every check that reads decisions/ reports `error` for the same reason, and an `error` blocks with exit 1 rather than borrowing waiver-expiry's 2: an expired waiver is a fact a check that could not read the directory has not established.",
       "resolves": {
         "tier": "mission",
         "criticality_class": "C2",
@@ -205,10 +261,31 @@
           "named-approvers": "error",
           "dependency-provenance": "pass",
           "composition-state": "pass",
-          "install-scripts": "pass"
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "error",
+          "waiver-horizon-60d": "error",
+          "as-built-notification": "error",
+          "adoption-horizon-60d": "error",
+          "dr-plan-of-record": "error",
+          "ao-signature-sa510": "error"
         },
         "must_not": {
           "named-approvers": [
+            "pass",
+            "advisory",
+            "not_applicable",
+            "skip",
+            "warn"
+          ],
+          "waiver-expiry": [
+            "pass",
+            "advisory",
+            "not_applicable",
+            "skip",
+            "warn"
+          ],
+          "dr-plan-of-record": [
             "pass",
             "advisory",
             "not_applicable",
@@ -235,12 +312,276 @@
           "named-approvers": "pass",
           "dependency-provenance": "pass",
           "composition-state": "pass",
-          "install-scripts": "pass"
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "pass"
         },
         "evidence": {
           "named-approvers": {
             "missing_rows": []
           }
+        }
+      }
+    },
+    {
+      "id": "committed-secret",
+      "description": "`g2-compliant` with a credential-shaped string committed in settings.ini: AWS's documented example access key ID, never issued to anyone. secrets-scan must find it and block, and its evidence names the rule and never the matched text.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 1,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "fail",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable"
+        },
+        "evidence": {
+          "secrets-scan": {
+            "rule_ids": [
+              "aws-access-key-id"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "expired-waiver",
+      "description": "A waiver ADR whose expiry was the day before the evaluation date. Expiry is the boundary: the day after it, the waiver is rot, and the exit code is 2 rather than 1 so a dashboard can tell rot from regression.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 2,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "fail",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable"
+        },
+        "evidence": {
+          "waiver-expiry": {
+            "waivers_expired": 1,
+            "expired_ids": [
+              "ADR 0003"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "waiver-at-horizon",
+      "description": "A waiver expiring exactly 60 days after the evaluation date. Sixty is inside the window: waiver-horizon-60d reports it, as a warning at every profile, and nothing blocks.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 0,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "advisory",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable"
+        },
+        "evidence": {
+          "waiver-horizon-60d": {
+            "waivers_expiring_60d": 1,
+            "expiring_ids": [
+              "ADR 0003"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "as-built-unnotified",
+      "description": "An as-built ADR declaring ongoing, unrecoverable exposure whose notified block has a name and a date and no role. Incomplete is not notified, and it blocks at every profile.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 1,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "fail",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable"
+        },
+        "evidence": {
+          "as-built-notification": {
+            "missing_notification_adrs": [
+              "0003"
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "missing-dr-plan",
+      "description": "`g2-compliant` without its SA-7.4 ADR. At G2 the DR plan of record is owed and blocks.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 1,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "fail",
+          "ao-signature-sa510": "not_applicable"
+        },
+        "evidence": {
+          "dr-plan-of-record": {
+            "adr_ref": null
+          }
+        }
+      }
+    },
+    {
+      "id": "unsigned-ao",
+      "description": "SA-5.10 closed by an ADR naming an AO, with no approver.signed date. A named approver is not a signature: a finding at G2, where the cell is warn, and a block at G3.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 0,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "advisory"
+        },
+        "evidence": {
+          "ao-signature-sa510": {
+            "signed": null
+          }
+        }
+      }
+    },
+    {
+      "id": "adoption-in-horizon",
+      "description": "A C2 system that closed against spine 0.4. SA-5.14 (added in 0.5) and SA-5.15 (added in 0.6) are newly owed, inside their horizons (2027-02-01 and 2027-08-08), and neither is within 60 days of the evaluation date. SA-5.16 is newly owed too and already closed, so it is not pending.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 0,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable"
+        },
+        "evidence": {
+          "adoption-horizon-60d": {
+            "rows_in_adoption": [
+              "SA-5.14",
+              "SA-5.15"
+            ],
+            "adoption_expiring_60d": 0
+          }
+        }
+      }
+    },
+    {
+      "id": "unresolvable-closed-against",
+      "description": "A system that closed against spine 0.2, which profiles.json spine_history does not record. Which rows were added since cannot be resolved, so adoption-horizon-60d reports unsupported rather than guessing either way.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 0,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "unsupported",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable"
         }
       }
     }

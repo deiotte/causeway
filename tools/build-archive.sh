@@ -141,6 +141,7 @@ ARCHIVE_FILES=(
   "tools/impact.sh"
   "tools/evaluate.py"
   "tools/check-register.py"
+  "tools/scan-secrets.py"
   # The setup page and its tests. ADR 0052.
   "tools/setup/setup.py"
   "tools/setup/env_schema.py"
