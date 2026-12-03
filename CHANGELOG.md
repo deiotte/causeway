@@ -33,6 +33,30 @@ For the next minor release, since it now adds capability. Nothing anyone owes
 changes: no gate check, verdict, input contract, profile cell or spine row moves.
 Gate configuration stays at 0.9, the spine at 0.8, and Build DNA at 2.0.
 
+### A copy of a model can say whether it is the version of record (ADR 0073)
+
+The first slice of the MBSE and digital engineering work. A project declares its
+governed files, publishes signed baselines of them, and anyone can check a copy
+from its bytes alone, in any format.
+
+- **`baselines/governed.json`** says which files are governed and where the
+  model's source of truth lives (`git-text` or `tool-export`).
+- **`tools/baseline.py cut`** writes `baselines/<ID>.json`, a manifest of every
+  governed file by SHA-256 with its change records and approver, and appends it to
+  `baselines/PUBLISHED`, the append-only register.
+- **`baseline.py sign`** is the approver's SSH signature over the manifest.
+- **`baseline.py verify FILE`** answers CURRENT, SUPERSEDED (and by what), NOT A
+  VERSION OF RECORD, or UNVERIFIED.
+- **`baseline.py check`** proves the register ties and, with `--base`, that it
+  only grew.
+- **`templates/model-change-record.md`** is the change record that lands in the
+  same pull request as the model edit, in `changes/`.
+- **`docs/version-of-record.md`** walks through setup, a change, a baseline and a
+  check. The bundle grows from 63 to 67 files.
+
+No gate check reads any of this yet; `model-change-record` and `baseline-signed`
+come next.
+
 ### The reference evaluator runs 20 of the 29 checks and writes the receipt (ADR 0072)
 
 Up from 15. The five added read reports the project's CI already writes. They sit

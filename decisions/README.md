@@ -159,6 +159,14 @@ Relocating the standard into somebody else's prepared ground.
 | [0013](0013-publish-the-overlay-in-machine-readable-form.md) | Publish the ServiceNow overlay in machine-readable form, and state the platform posture | Accepted |
 | [0024](0024-reconcile-the-servicenow-overlay-to-build-dna-1.6.md) | Reconcile the ServiceNow overlay to Build DNA 1.6, and guard the field that let it drift | Accepted |
 
+### Models and governed artifacts
+
+A project's own files under configuration control: published baselines, change records, and the version of record.
+
+| ADR | Decision | Status |
+|---|---|---|
+| [0073](0073-publish-signed-baselines-so-a-copy-of-a-model-can-say-if-it-is-current.md) | Publish signed baselines of a project's governed files, so any copy of a model can say whether it is the version of record | Accepted |
+
 ### Distribution
 
 Pinning, signing, and installing — which copy, and how anyone would know if it moved.

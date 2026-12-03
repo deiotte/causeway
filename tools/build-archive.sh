@@ -142,6 +142,10 @@ ARCHIVE_FILES=(
   "tools/evaluate.py"
   "tools/check-register.py"
   "tools/scan-secrets.py"
+  "tools/baseline.py"
+  "templates/baselines-governed.json"
+  "templates/model-change-record.md"
+  "docs/version-of-record.md"
   # The setup page and its tests. ADR 0052.
   "tools/setup/setup.py"
   "tools/setup/env_schema.py"
