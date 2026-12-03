@@ -143,6 +143,7 @@ ARCHIVE_FILES=(
   "tools/check-register.py"
   "tools/scan-secrets.py"
   "tools/baseline.py"
+  "tools/trace.py"
   "templates/baselines-governed.json"
   "templates/model-change-record.md"
   "docs/version-of-record.md"

@@ -78,7 +78,8 @@
     { "id": "known-vulnerabilities", "G0": "warn",  "G1": "warn",  "G2": "warn",  "G3": "warn"  },
     { "id": "static-analysis",       "G0": "warn",  "G1": "warn",  "G2": "warn",  "G3": "warn"  },
     { "id": "model-change-record",   "G0": "warn",  "G1": "warn",  "G2": "warn",  "G3": "warn"  },
-    { "id": "baseline-signed",       "G0": "warn",  "G1": "warn",  "G2": "warn",  "G3": "warn"  }
+    { "id": "baseline-signed",       "G0": "warn",  "G1": "warn",  "G2": "warn",  "G3": "warn"  },
+    { "id": "trace-closure",         "G0": "warn",  "G1": "warn",  "G2": "warn",  "G3": "warn"  }
   ],
   "spine_history": {
     "$comment": "Which spine revision added which row, and the date that revision was released. The adoption-horizon arithmetic (gate-configuration.md §4) needs both, and until ADR 0071 they lived only in the change notes at the top of spine.md, where no tool could read them. A version listed with no rows added no row; one that is not listed is history nothing here can resolve, and a system that closed against it gets unsupported rather than a guess.",

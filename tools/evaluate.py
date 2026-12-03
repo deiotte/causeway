@@ -15,7 +15,7 @@ it implements:
     secrets-scan       waiver-expiry  waiver-horizon-60d  as-built-notification
     adoption-horizon-60d  dr-plan-of-record  ao-signature-sa510
     sbom-drift         known-vulnerabilities  static-analysis  contract-tests
-    tests-with-source  model-change-record  baseline-signed
+    tests-with-source  model-change-record  baseline-signed  trace-closure
 
 The first five are the Phase 1 conformance slice; the three closure checks say how
 much of the spine a system has actually closed. The last seven (ADR 0071) read
@@ -37,7 +37,10 @@ pull request). A report that is not there is unsupported, never a pass.
 model-change-record and baseline-signed (ADR 0074) read baselines/ and changes/,
 the version of record ADR 0073 defines, through tools/baseline.py beside this file;
 the first diffs against the same base, and both are not applicable until a
-project writes baselines/governed.json or publishes a baseline.
+project writes baselines/governed.json or publishes a baseline. trace-closure
+(ADR 0075) reads requirement short names, satisfy and verify in the project's
+SysML v2 text through tools/trace.py; a requirement left open on purpose needs a
+live ato-gate.json exclusion listing its ID under requirements.
 --receipt writes the gate-configuration.md §7 receipt to evidence/sbom-runs/, and
 known-vulnerabilities reads earlier receipts for the date a match was first seen.
 --conform runs every fixture in conformance/expectations.json and fails on any
@@ -1176,6 +1179,49 @@ def check_baseline_signed(ctx):
     return "pass", ev
 
 
+def check_trace_closure(ctx):
+    path = Path(__file__).resolve().parent / "trace.py"
+    if not path.is_file():
+        return "unsupported", {"reason": "tools/trace.py is not beside evaluate.py"}
+    import importlib.util
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location("causeway_trace", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    try:
+        thread = mod.read_thread(ctx["project"])
+    except OSError as e:
+        return "error", {"reason": f"could not read the model: {e}"}
+    if not thread["requirements"]:
+        return "not_applicable", {"reason": f"no requirement with a short name in {len(thread['files'])} "
+                                            "SysML v2 file(s)", "requirements": 0}
+    ends = mod.open_ends(thread)
+    # A requirement left open on purpose is covered by a live exclusion that names
+    # it; an exclusion with no list covers nothing, so one stale entry cannot
+    # quietly waive every requirement the model will ever add.
+    covered, until = set(), {}
+    for e in ctx["gate"].get("exclusions") or []:
+        if isinstance(e, dict) and e.get("check") == "trace-closure":
+            exp = as_date(e.get("expires", ""))
+            if exp and exp >= ctx["today"]:
+                for rid in e.get("requirements") or []:
+                    covered.add(str(rid))
+                    until[str(rid)] = str(exp)
+    open_ids = set(ends["unsatisfied"]) | set(ends["unverified"]) | set(ends["duplicated"])
+    ev = {"requirements": len(thread["requirements"]), "unsatisfied": ends["unsatisfied"],
+          "unverified": ends["unverified"], "dangling": [f"{d['kind']} {d['ref']} at {d['at']}"
+                                                         for d in ends["dangling"]],
+          "duplicated": ends["duplicated"], "waived": sorted(open_ids & covered),
+          "model_files": thread["files"]}
+    if ev["waived"]:
+        ev["waived_until"] = {rid: until[rid] for rid in ev["waived"]}
+    if ends["dangling"] or (open_ids - covered):
+        return "fail", ev
+    if open_ids:
+        return "waived", ev
+    return "pass", ev
+
+
 CHECKS = {
     "standard-currency": check_standard_currency,
     "named-approvers": check_named_approvers,
@@ -1200,6 +1246,7 @@ CHECKS = {
     "tests-with-source": check_tests_with_source,
     "model-change-record": check_model_change_record,
     "baseline-signed": check_baseline_signed,
+    "trace-closure": check_trace_closure,
 }
 
 

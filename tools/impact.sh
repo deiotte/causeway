@@ -33,6 +33,11 @@
 # The Survey is found at survey.md, SURVEY.md, docs/survey.md or
 # decisions/survey.md, or named with --survey. Without one, only ADR frontmatter
 # and text are read.
+#
+# An ID that is a requirement's short name in the project's SysML v2 text
+# (requirement def <'VR-1'> ...) is followed into the model too: where it is
+# declared, which elements satisfy it and which verifications verify it. That is
+# the digital thread, read by tools/trace.py beside this file. ADR 0075.
 set -uo pipefail
 
 JSON=0; CHECK=0; SURVEY=""; PROJECT="."; IDS=()
@@ -41,7 +46,7 @@ while [ $# -gt 0 ]; do
     --json)   JSON=1; shift ;;
     --check)  CHECK=1; shift ;;
     --survey) SURVEY="${2:?--survey needs a file}"; shift 2 ;;
-    -h|--help) sed -n '2,36p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
+    -h|--help) sed -n '2,42p' "$0" | sed 's/^# \{0,1\}//'; exit 0 ;;
     -*)       echo "unknown option: $1" >&2; exit 1 ;;
     *)        if [[ "$1" =~ ^[A-Z]+-[0-9]+$ ]]; then IDS+=("$1"); else PROJECT="$1"; fi; shift ;;
   esac
@@ -56,8 +61,9 @@ if [ -n "$SURVEY" ]; then
   SURVEY="$(cd "$(dirname "$SURVEY")" && pwd)/$(basename "$SURVEY")"
 fi
 
+TOOLS_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 cd "$PROJECT" || exit 1
-IM_JSON="$JSON" IM_CHECK="$CHECK" IM_SURVEY="$SURVEY" IM_IDS="${IDS[*]:-}" exec python3 - <<'PY'
+IM_TOOLS="$TOOLS_DIR" IM_JSON="$JSON" IM_CHECK="$CHECK" IM_SURVEY="$SURVEY" IM_IDS="${IDS[*]:-}" exec python3 - <<'PY'
 import glob, json, os, re
 
 ID = re.compile(r"\b([A-Z]{2,5}-\d+)\b")
@@ -143,6 +149,30 @@ def in_force(num, seen=()):
         return num
     return in_force(a["superseded_by"], seen + (num,))
 
+# ── The model: requirement short names in SysML v2 text (ADR 0075) ──────────
+thread = {"files": [], "requirements": {}, "dangling": []}
+_trace = os.path.join(os.environ.get("IM_TOOLS", ""), "trace.py")
+if os.path.isfile(_trace):
+    import importlib.util, sys
+    sys.dont_write_bytecode = True
+    _spec = importlib.util.spec_from_file_location("causeway_trace", _trace)
+    _mod = importlib.util.module_from_spec(_spec)
+    _spec.loader.exec_module(_mod)
+    try:
+        thread = _mod.read_thread(__import__("pathlib").Path("."))
+    except OSError:
+        pass
+
+# Change records (ADR 0073) that name an ID: the model changes made because of it.
+_rec_dir = "changes"
+try:
+    _rec_dir = json.load(open("baselines/governed.json", encoding="utf-8")).get("change_records") or "changes"
+except (OSError, ValueError):
+    pass
+change_records = {}
+for _p in sorted(glob.glob(os.path.join(str(_rec_dir).rstrip("/"), "*.md"))):
+    change_records[_p] = idlist(open(_p, encoding="utf-8", errors="replace").read())
+
 # ── Broken references, and what cannot be seen ──────────────────────────────
 broken = []
 if rows:
@@ -218,11 +248,14 @@ for target in ids:
             e["corrected_by"] = a["corrected_by"]
         entries.append(e)
     entries.sort(key=lambda e: (rank[e["level"]], e["adr"]))
-    report.append({"id": target, "in_survey": target in rows if rows else None,
+    model = thread["requirements"].get(target)
+    changes = [p for p, found in change_records.items() if target in found]
+    report.append({"id": target, "model": model, "change_records": changes, "in_survey": target in rows if rows else None,
                    "survey_row": rows.get(target, {}), "decisions": sorted(affected_decs), "adrs": entries})
 
 if os.environ["IM_JSON"] == "1":
     print(json.dumps({"format": "causeway-impact-v1", "survey": survey_path or None,
+                      "model_files": thread["files"],
                       "adrs_read": len(adrs), "impact": report, "broken": broken,
                       "unlinked_accepted_adrs": unlinked}, indent=2))
     raise SystemExit(0)
@@ -237,6 +270,13 @@ for r in report:
     print(f"  {r['id']}{where}{' — ' + desc if desc else ''}")
     if r["decisions"]:
         print(f"    Survey decisions affected: {', '.join(r['decisions'])}")
+    m = r.get("model")
+    if m:
+        print(f"    In the model: {m['name'] or r['id']} at {m['file']}:{m['line']}")
+        print(f"      satisfied by: {', '.join(s['element'] + ' (' + s['at'] + ')' for s in m['satisfied_by']) or 'nothing — unsatisfied'}")
+        print(f"      verified by:  {', '.join(v['verification'] + ' (' + v['at'] + ')' for v in m['verified_by']) or 'nothing — unverified'}")
+    if r.get("change_records"):
+        print(f"    Model changes that name it: {', '.join(r['change_records'])}")
     if not r["adrs"]:
         print("    No ADR cites or mentions it.")
     for e in r["adrs"]:

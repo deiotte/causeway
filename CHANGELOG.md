@@ -30,9 +30,28 @@ at the time, because none were.
 ## Unreleased
 
 For the next minor release, since it now adds capability. Gate configuration
-moves to 0.10 for two new checks that warn everywhere (ADR 0074); no existing check,
-verdict, input class, profile cell or spine row moves. The spine stays at 0.8 and
-Build DNA at 2.0.
+moves to 0.11 for three new checks that warn everywhere (ADRs 0074 and 0075); no
+existing check, verdict, input class, profile cell or spine row moves. The spine
+stays at 0.8 and Build DNA at 2.0.
+
+### A requirement is followed through the model by its short name (ADR 0075)
+
+The second slice of the MBSE and digital engineering work: the digital thread.
+
+- **The thread is the SysML v2 short name** (`requirement def <'VR-1'> MaxCurbMass`).
+  The same ID a Survey row, an ADR, a change record or a test cites is the one the
+  model declares, so no mapping table sits between them.
+- **`tools/trace.py`** reads requirement declarations, `satisfy ... by ...` and
+  `verify ...` from SysML v2 text, ignoring comments, and reports what satisfies and
+  verifies each requirement. Exit 3 when the thread is open. Vendored.
+- **`tools/impact.sh VR-1`** now shows where a requirement lives in the model, what
+  satisfies and verifies it, and the change records that name it.
+- **`trace-closure`**, gate configuration 0.11, files a finding when a requirement
+  is unsatisfied or unverified or a reference names no requirement. Warns at every
+  profile; not applicable without a requirement. An `ato-gate.json` exclusion can
+  waive named requirements until a date.
+- **The reference evaluator runs 23 of 32.** Conformance grows to 27 fixtures over
+  18 checks. The ServiceNow overlay is ratified again at 1.20; no row moved.
 
 ### The gate checks model change records and signed baselines (ADR 0074)
 

@@ -35,9 +35,9 @@ cause. When adding a fixture, copy the baseline and change one thing.
 
 ## Scope, stated honestly
 
-`expectations.json` covers **17 of the 31 checks**: the five in the Phase 1
+`expectations.json` covers **18 of the 32 checks**: the five in the Phase 1
 vertical slice, the seven ADR 0071 added beside them, the four ADR 0072 added
-that read a report the project's CI produces, and `baseline-signed` (ADR 0074). The five were chosen to exercise
+that read a report the project's CI produces, `baseline-signed` (ADR 0074) and `trace-closure` (ADR 0075). The five were chosen to exercise
 every input class the slice needs — `repo-lock`, `repo-decisions`,
 `repo-manifests`, `system-record`, `repo-tree` — rather than to be representative
 of the standard. The seven read those same classes plus `gate-config`
@@ -51,6 +51,10 @@ tree: `baseline-signed-current` publishes one SysML v2 model in a signed baselin
 fixture declares no governed artifacts, so the check is not applicable there. The
 key that signed the fixture was thrown away after signing; only its public half
 is in `allowed-signers`. An engine needs `ssh-keygen` to verify it.
+`trace-closure` reads the SysML v2 text in the tree: `trace-closed` declares one
+requirement that an element satisfies and a verification verifies, and
+`trace-unverified` declares the same requirement with nothing verifying it. Every
+other fixture declares no requirement, so the check is not applicable there.
 
 Because `dr-plan-of-record` blocks at G2 and every fixture resolves to G2, every
 fixture carries an SA-7.4 ADR naming its DR posture, and `missing-dr-plan` is the
@@ -69,7 +73,7 @@ diff. Saying that in `expectations.json` needs a schema change (Build DNA open i
 both against a real git history.
 
 The remaining 14 get fixtures as engines implement them. A fixture with no engine
-executing it is an untested assertion that reads like a guarantee, and shipping 31
+executing it is an untested assertion that reads like a guarantee, and shipping 32
 of those would make this directory worse than empty.
 
 ## The pinned evaluation date

@@ -189,6 +189,12 @@ jobs:
         if: '!cancelled()'
         run: ./tools/test-baseline.sh
 
+      # ADR 0075. A requirement's short name is followed through the model to
+      # what satisfies and verifies it, and nothing inside a comment counts.
+      - name: The digital thread is read from the model's text
+        if: '!cancelled()'
+        run: ./tools/test-trace.sh
+
       # ADR 0063. The reference evaluator matches every conformance fixture,
       # never reports an unsupported check as a pass, and honors the exit codes.
       - name: The reference evaluator matches the conformance fixtures
