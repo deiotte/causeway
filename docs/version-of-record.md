@@ -109,9 +109,10 @@ register does not verify.
 - It does not prove a key was kept safe. Who holds each key in
   `allowed-signers`, and what happens when one is lost, is the project's to
   decide and write down.
-- The gate does not check any of this yet. Two checks, `model-change-record`
-  and `baseline-signed`, are the next step; until they ship, run
-  `baseline.py check` in CI yourself.
+- The gate checks it, but only as a warning for now. `model-change-record` files
+  a finding when a governed file changes without a change record that lists it,
+  and `baseline-signed` when a published baseline does not verify. Both block
+  nowhere until a warn cycle in a real project shows what they fire on (ADR 0074).
 
 Standards behind it: EIA-649C (configuration management: identification,
 change control, status accounting, audit), DoDI 5000.97 (digital engineering:

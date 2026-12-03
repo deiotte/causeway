@@ -3,10 +3,10 @@
   "$authority": "No gate check reads this file. An overlay may not change what any check does (overlays/README.md, containment rules), and publishing dispositions in JSON does not make them gate input. This exists so an engine, a register scaffold or a dashboard can consume the mapping without parsing markdown.",
   "schema_version": "1.0",
   "overlay": "servicenow",
-  "overlay_version": "1.18",
+  "overlay_version": "1.19",
   "ratified_against": {
     "spine": "0.8",
-    "gate_config": "0.9",
+    "gate_config": "0.10",
     "build_dna": "2.0"
   },
   "reconciled_at_standard": "3.0.0",
@@ -892,20 +892,36 @@
         "sast-report"
       ],
       "reads": "SARIF over the app's scripts, or Instance Scan findings converted to SARIF. An Instance Scan check suppressed without a reason is the unjustified suppression the check counts."
+    },
+    "model-change-record": {
+      "inputs": [
+        "repo-changeset",
+        "repo-tree"
+      ],
+      "reads": "The app repository's changed-file set against baselines/governed.json and changes/. Applies only where the app governs a model or design artifact under configuration control; a ServiceNow change request is an approval record, not the change record this check reads, until it is committed beside the change. Under update-set-only delivery repo-changeset cannot be supplied."
+    },
+    "baseline-signed": {
+      "inputs": [
+        "repo-tree",
+        "repo-git"
+      ],
+      "reads": "baselines/ in the app repository. The instance holds no signed baseline; an update set's sys_id and a store app's version are identifiers, not a signature over the bytes. Not applicable until the app publishes a baseline."
     }
   },
   "engine_exposure": {
     "$comment": "Derived from gate/checks.json and gate/profiles.json, restated here so an adopter can see the cost before running anything. tools/validate.py recomputes it.",
-    "checks_total": 29,
+    "checks_total": 31,
     "checks_reading_a_repo_class": [
       "adoption-horizon-60d",
       "ao-signature-sa510",
       "as-built-notification",
+      "baseline-signed",
       "class-scoped-closure",
       "dependency-provenance",
       "dr-drill-cadence",
       "dr-plan-of-record",
       "install-scripts",
+      "model-change-record",
       "named-approvers",
       "oneway-closure",
       "promote-or-sunset",

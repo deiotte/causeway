@@ -4,8 +4,8 @@ title: <what changed in the model, in one line>
 status: Accepted        # Accepted when the approver's merge of this PR is the approval, as for an ADR
 date: YYYY-MM-DD
 change_request:         # the external ECR/ticket number, if one exists. Optional; this file is the record.
-artifacts:              # every governed file this change touches, as paths from the repository root
-  - models/<file>
+artifacts: [models/<file>]   # every governed file this change touches, deleted ones too,
+                             # as paths from the repository root: [a.sysml, b.sysml]
 decisions: []           # ADRs this change carries out or rests on (0042, ...). Optional.
 approver:               # the person whose merge approves this change: a name, not a role
   name:

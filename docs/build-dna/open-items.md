@@ -49,8 +49,8 @@ comes to reference a different item than the one it closed.
 6. **Nothing enforces the index in a consuming project, and that now covers
    field-note dispositions too.** §8 states the rule and `tools/validate.py`
    checks this repository's own index against its own four registers. A consuming
-   project gets the template, the rule, and no check — the gate has 29 checks and
-   none of them reads `decisions/open-items.json`, because an index is a
+   project gets the template, the rule, and no check — no gate check reads
+   `decisions/open-items.json`, because an index is a
    discipline before it is a control and promoting it to a blocking check on its
    first release would be deciding that before anyone has run it. This is the same
    shape as item 5 and it is recorded for the same reason: a rule the standard
@@ -169,9 +169,11 @@ comes to reference a different item than the one it closed.
    `ato-gate.json`, with the adoption-horizon arithmetic and waiver reading this item
    first asked for. ADR 0072 added the five that read a report the project's CI
    produces (`sbom-drift`, `known-vulnerabilities`, `static-analysis`,
-   `contract-tests`, `tests-with-source`) and the §7 receipt. That is 20 of 29, and
-   every check whose input lives in the repository or its CI. Two things keep the
-   item open. `tests-with-source` has no conformance fixture, because a fixture
+   `contract-tests`, `tests-with-source`) and the §7 receipt. ADR 0074 added the two
+   gate checks it introduced, `model-change-record` and `baseline-signed`. That is
+   22 of 31, and every check whose input lives in the repository or its CI. Two
+   things keep the item open. `tests-with-source` and `model-change-record` have no
+   conformance fixture, because a fixture
    cannot carry a changeset and `expectations.json` cannot yet say what one should
    be. And nine checks need a catalog, a Tactical Authorization record or an
    evidence store that does not exist yet; they are reported `unsupported`, which

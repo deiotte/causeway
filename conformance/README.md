@@ -35,9 +35,9 @@ cause. When adding a fixture, copy the baseline and change one thing.
 
 ## Scope, stated honestly
 
-`expectations.json` covers **16 of the 29 checks**: the five in the Phase 1
-vertical slice, the seven ADR 0071 added beside them, and the four ADR 0072 added
-that read a report the project's CI produces. The five were chosen to exercise
+`expectations.json` covers **17 of the 31 checks**: the five in the Phase 1
+vertical slice, the seven ADR 0071 added beside them, the four ADR 0072 added
+that read a report the project's CI produces, and `baseline-signed` (ADR 0074). The five were chosen to exercise
 every input class the slice needs — `repo-lock`, `repo-decisions`,
 `repo-manifests`, `system-record`, `repo-tree` — rather than to be representative
 of the standard. The seven read those same classes plus `gate-config`
@@ -45,7 +45,12 @@ of the standard. The seven read those same classes plus `gate-config`
 `as-built-notification`, `adoption-horizon-60d`, `dr-plan-of-record` and
 `ao-signature-sa510`. The four read `sbom`, `baseline`, `vuln-report`,
 `sast-report` and `ci-results`: `sbom-drift`, `known-vulnerabilities`,
-`static-analysis` and `contract-tests`.
+`static-analysis` and `contract-tests`. `baseline-signed` reads `baselines/` in the
+tree: `baseline-signed-current` publishes one SysML v2 model in a signed baseline,
+`baseline-unsigned` publishes the same baseline with no signature, and every other
+fixture declares no governed artifacts, so the check is not applicable there. The
+key that signed the fixture was thrown away after signing; only its public half
+is in `allowed-signers`. An engine needs `ssh-keygen` to verify it.
 
 Because `dr-plan-of-record` blocks at G2 and every fixture resolves to G2, every
 fixture carries an SA-7.4 ADR naming its DR posture, and `missing-dr-plan` is the
@@ -57,14 +62,14 @@ contract suite — and each Group B fixture changes exactly one of them.
 ever issued; the standard's own scan suppresses it by fingerprint in
 `tools/secret-scan-allow.json`, and an engine must find it.
 
-`tests-with-source` is implemented and is not in scope. Its input is the set of
-files a change touched against a base, and a fixture directory has no history to
+`tests-with-source` and `model-change-record` are implemented and are not in
+scope. Their input is the set of files a change touched against a base, and a fixture directory has no history to
 diff. Saying that in `expectations.json` needs a schema change (Build DNA open item
 12, blocked on `conformance-schema`); until then `tools/test-evaluate.sh` exercises
-it against a real git history.
+both against a real git history.
 
-The remaining 13 get fixtures as engines implement them. A fixture with no engine
-executing it is an untested assertion that reads like a guarantee, and shipping 29
+The remaining 14 get fixtures as engines implement them. A fixture with no engine
+executing it is an untested assertion that reads like a guarantee, and shipping 31
 of those would make this directory worse than empty.
 
 ## The pinned evaluation date

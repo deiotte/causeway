@@ -15,7 +15,7 @@ it implements:
     secrets-scan       waiver-expiry  waiver-horizon-60d  as-built-notification
     adoption-horizon-60d  dr-plan-of-record  ao-signature-sa510
     sbom-drift         known-vulnerabilities  static-analysis  contract-tests
-    tests-with-source
+    tests-with-source  model-change-record  baseline-signed
 
 The first five are the Phase 1 conformance slice; the three closure checks say how
 much of the spine a system has actually closed. The last seven (ADR 0071) read
@@ -34,6 +34,10 @@ otherwise:
 
 tests-with-source diffs HEAD against --base REF (or origin/$GITHUB_BASE_REF on a
 pull request). A report that is not there is unsupported, never a pass.
+model-change-record and baseline-signed (ADR 0074) read baselines/ and changes/,
+the version of record ADR 0073 defines, through tools/baseline.py beside this file;
+the first diffs against the same base, and both are not applicable until a
+project writes baselines/governed.json or publishes a baseline.
 --receipt writes the gate-configuration.md §7 receipt to evidence/sbom-runs/, and
 known-vulnerabilities reads earlier receipts for the date a match was first seen.
 --conform runs every fixture in conformance/expectations.json and fails on any
@@ -1001,18 +1005,9 @@ def release_state(ctx) -> tuple[str, str]:
 def check_tests_with_source(ctx):
     import fnmatch
     base = ctx.get("base")
-    if not base:
-        return excluded(ctx, "tests-with-source", "unsupported", {
-            "reason": "no base to compare against: pass --base REF (CI on a pull request sets "
-                      "GITHUB_BASE_REF, which is read when --base is absent)"})
-    if ctx.get("base_implicit") and git_out(ctx["project"], "rev-parse", "--verify", "--quiet",
-                                            f"{base}^{{commit}}") is None:
-        return excluded(ctx, "tests-with-source", "unsupported", {
-            "reason": f"GITHUB_BASE_REF names {base}, which this checkout does not have: "
-                      "fetch the base branch (actions/checkout fetch-depth: 0) or pass --base REF"})
-    out = git_out(ctx["project"], "diff", "--relative", "--name-status", "-M", f"{base}...HEAD")
-    if out is None:
-        return "error", {"reason": f"git could not diff {base}...HEAD here"}
+    lines, early = changeset(ctx, "tests-with-source", "-M")
+    if early:
+        return early
     lock = ctx["project"] / ".causeway-lock"
     vendored = set()
     if lock.is_file():
@@ -1025,8 +1020,7 @@ def check_tests_with_source(ctx):
                 or any(fnmatch.fnmatch(path, g) for g in generated))
 
     source, tests, deletions, renames = [], [], 0, 0
-    for line in out.splitlines():
-        parts = line.split("\t")
+    for parts in lines:
         status, path = parts[0], parts[-1]
         if neither(path):
             continue
@@ -1058,6 +1052,130 @@ def check_tests_with_source(ctx):
     return excluded(ctx, "tests-with-source", "fail", ev)
 
 
+def changeset(ctx, cid, *diff_args):
+    """The change under evaluation as `git diff --name-status` lines, or a verdict.
+
+    Shared by every check that reads repo-changeset, so each resolves its base the
+    same way: --base, else GITHUB_BASE_REF; a base this checkout lacks is
+    unsupported when it was implied and an error when the project named it.
+    """
+    base = ctx.get("base")
+    if not base:
+        return None, excluded(ctx, cid, "unsupported", {
+            "reason": "no base to compare against: pass --base REF (CI on a pull request sets "
+                      "GITHUB_BASE_REF, which is read when --base is absent)"})
+    if ctx.get("base_implicit") and git_out(ctx["project"], "rev-parse", "--verify", "--quiet",
+                                            f"{base}^{{commit}}") is None:
+        return None, excluded(ctx, cid, "unsupported", {
+            "reason": f"GITHUB_BASE_REF names {base}, which this checkout does not have: "
+                      "fetch the base branch (actions/checkout fetch-depth: 0) or pass --base REF"})
+    out = git_out(ctx["project"], "diff", "--relative", "--name-status", *diff_args, f"{base}...HEAD")
+    if out is None:
+        return None, ("error", {"reason": f"git could not diff {base}...HEAD here"})
+    return [ln.split("\t") for ln in out.splitlines() if ln.strip()], None
+
+
+def baseline_tool():
+    """tools/baseline.py, loaded from beside this file (ADR 0073), or None."""
+    path = Path(__file__).resolve().parent / "baseline.py"
+    if not path.is_file():
+        return None
+    import importlib.util
+    sys.dont_write_bytecode = True
+    spec = importlib.util.spec_from_file_location("causeway_baseline", path)
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def frontmatter_list(text: str, key: str) -> list[str]:
+    """A frontmatter list in either YAML form: `key: [a, b]` or one `- item` per line."""
+    fm = parse_frontmatter(text)
+    val = fm.get(key)
+    if isinstance(val, list):
+        return [str(v).strip().strip("\"'") for v in val if str(v).strip()]
+    m = re.search(rf"^{re.escape(key)}:[^\n]*\n((?:[ \t]+-[^\n]*\n?)+)", text, re.M)
+    if not m:
+        return []
+    return [ln.split("-", 1)[1].split("#", 1)[0].strip().strip("\"'")
+            for ln in m.group(1).splitlines() if ln.strip()]
+
+
+def check_model_change_record(ctx):
+    tool = baseline_tool()
+    if tool is None:
+        return "unsupported", {"reason": "tools/baseline.py is not beside evaluate.py"}
+    project = ctx["project"]
+    try:
+        gov = tool.read_governed(project)
+    except (OSError, ValueError, json.JSONDecodeError) as e:
+        return "error", {"reason": f"baselines/governed.json: {e}"}
+    if gov is None:
+        return "not_applicable", {"reason": "no baselines/governed.json: no governed artifacts declared"}
+    lines, early = changeset(ctx, "model-change-record", "--no-renames")
+    if early:
+        return early
+    rec_dir = str(gov["change_records"]).strip("/") + "/"
+    governed, records = [], []
+    for parts in lines:
+        status, path = parts[0], parts[-1]
+        if path.startswith(rec_dir) and path.endswith(".md"):
+            if not status.startswith("D"):
+                records.append(path)
+        elif tool.is_governed(path, gov["artifacts"]):
+            governed.append(path)
+    ev = {"governed_changed": sorted(governed), "change_records": sorted(records),
+          "uncovered": [], "records_without_approver": []}
+    if not governed:
+        ev["reason"] = "no governed file changed"
+        return "not_applicable", ev
+    covered = set()
+    for rec in records:
+        text = (project / rec).read_text(encoding="utf-8", errors="replace")
+        approver = parse_frontmatter(text).get("approver")
+        if not (isinstance(approver, dict) and str(approver.get("name") or "").strip()):
+            ev["records_without_approver"].append(rec)
+        covered.update(frontmatter_list(text, "artifacts"))
+    ev["uncovered"] = sorted(g for g in governed if g not in covered)
+    if ev["uncovered"] or ev["records_without_approver"]:
+        return "fail", ev
+    return "pass", ev
+
+
+def check_baseline_signed(ctx):
+    tool = baseline_tool()
+    if tool is None:
+        return "unsupported", {"reason": "tools/baseline.py is not beside evaluate.py"}
+    project = ctx["project"]
+    if not (project / "baselines" / "PUBLISHED").is_file():
+        return "not_applicable", {"reason": "no baselines/PUBLISHED: no baseline published"}
+    b = tool.load_baselines(project)
+    failures = list(b["failures"])
+    base = ctx.get("base")
+    if base:
+        appended = tool.register_appended_only(project, base)
+        if appended:
+            failures.extend(appended)
+    ev = {"published": [e["id"] for e in b["entries"]],
+          "latest": b["entries"][-1]["id"] if b["entries"] else None,
+          "signatures": b["signatures"], "failures": failures}
+    if not b["entries"] and not failures:
+        ev["reason"] = "baselines/PUBLISHED lists no baseline"
+        return "not_applicable", ev
+    # A project that never wrote its allowed-signers file has not published
+    # anything anyone can check: that is the project's finding. An engine with no
+    # ssh-keygen has not looked, and says so.
+    project_gaps = [u for u in b["unchecked"] if "ssh-keygen" not in u]
+    engine_gaps = [u for u in b["unchecked"] if "ssh-keygen" in u]
+    failures.extend(f"{u}: signature cannot be checked" for u in project_gaps)
+    if failures:
+        return "fail", ev
+    if engine_gaps:
+        ev["reason"] = "ssh-keygen not found: signatures not checked"
+        return "unsupported", ev
+    return "pass", ev
+
+
 CHECKS = {
     "standard-currency": check_standard_currency,
     "named-approvers": check_named_approvers,
@@ -1080,6 +1198,8 @@ CHECKS = {
     "static-analysis": check_static_analysis,
     "contract-tests": check_contract_tests,
     "tests-with-source": check_tests_with_source,
+    "model-change-record": check_model_change_record,
+    "baseline-signed": check_baseline_signed,
 }
 
 

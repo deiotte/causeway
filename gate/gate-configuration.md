@@ -1,6 +1,6 @@
 # Causeway Gate Configuration
 
-**Version:** 0.9
+**Version:** 0.10
 **Depends on:** Decision Spine v0.8 (gate profiles G0–G3, criticality class, † rows,
 adoption horizon)
 **Implements in:** any conforming engine — see §11 for the engine contract
@@ -151,6 +151,8 @@ downgrades to a finding. The *Modifiers* subsection below lists them.
 | **AO signature on SA-5.10** | ADR frontmatter | – | ○ | ○ | • |
 | **Known vulnerabilities inside their window** — none past its remediation window | vulnerability report | ○ | ○ | ○ | ○ |
 | **Static analysis** — no error-level result unfixed or unjustified | SARIF | ○ | ○ | ○ | ○ |
+| **Model change record** — a change to a governed model carries its change record | changed-file set + `changes/` | ○ | ○ | ○ | ○ |
+| **Published baselines verify** — register ties, every baseline signed | `baselines/` | ○ | ○ | ○ | ○ |
 
 Two things worth noticing in that table. The security floor blocks at *every*
 profile — secrets, SBOM drift, dependency provenance, install-script execution,
@@ -163,6 +165,11 @@ The two security checks added in v0.9, `known-vulnerabilities` and
 `static-analysis`, file findings at every profile and block nowhere yet. That is the
 rule in §9, not a judgment that they matter less: a check earns blocking behavior
 after a warn cycle shows what it fires on. Item 15 in §10 tracks the promotion.
+
+The two configuration-management checks added in v0.10, `model-change-record` and
+`baseline-signed`, warn everywhere for the same reason. Both are `not_applicable`
+until a repository declares governed artifacts, so they cost a project that
+governs no model nothing. §10 item 16 tracks their promotion.
 
 ### Modifiers
 
@@ -460,6 +467,38 @@ receipt that reported the match.
   injection ships with a comment that says `nolint`.
 - Which analyzer, and which rules it runs, is the system's choice under SA-8.3. The
   check reads results, not configuration.
+
+### `model-change-record` and `baseline-signed` — the version of record
+
+`model_change_record_check(changeset, governed, change_records)` ·
+`baseline_signed_check(register, manifests, signatures, base)`
+
+A model's change record usually lives in a different tool from the model, so a
+copy cannot say which approved change produced it, or whether it is still the
+published version. ADR 0073 put both in the repository: `baselines/governed.json`
+names the governed files, `changes/` holds a change record per change, and
+`baselines/PUBLISHED` lists signed manifests of the governed files by SHA-256.
+These two checks are what make that more than a convention. ADR 0074.
+
+- **`model-change-record` reads the changed-file set**, the class
+  `tests-with-source` reads, against the same base. Every changed governed file —
+  a deletion is a change to a model — must be listed under `artifacts` in a change
+  record the same change adds or edits, and that record must name an approver. A
+  record edited in a later pull request does not cover an edit made in an earlier
+  one: the record and the change land in one commit, or the record is a story told
+  afterwards.
+- **`baseline-signed` reads the register and every manifest it names**: digest,
+  ID, date and predecessor against the register line, each line superseding the one
+  before, each named change record still present, and each manifest's SSH
+  signature (namespace `causeway-baseline`) verifying for the principal the
+  manifest names. With a base revision it also fails a published line that changed
+  or went away. A missing allowed-signers file is a finding; an engine with no
+  `ssh-keygen` has not looked, and reports `unsupported`.
+- **Neither is waiverable.** A change record nobody wrote and a signature that does
+  not verify are both sentences a waiver would have to commit somebody to, and
+  nobody signs those.
+- Neither reads inside a model. Whether a requirement is traced to an element and a
+  verification is a different check, for when a spine section asks it.
 
 ### `tests-with-source` — what it measures, and what it does not
 
@@ -800,6 +839,13 @@ first `if`.
     vulnerability check that fires mostly on components the build never loads, or
     a static analyzer whose errors are mostly false positives, needs its input
     tightened before it blocks anyone. §10 item 15.
+12. **Run `model-change-record` and `baseline-signed` warn-only** (v0.10). Both are
+    `not_applicable` until a repository declares governed artifacts, so the cycle
+    runs only where someone governs a model. After one cycle, decide promotion from
+    what fired: a change record missing for a real model edit is the finding the
+    check exists for; one missing for a reformat or an export that only moved a
+    timestamp says the governed globs or the export need tightening first. §10 item
+    16.
 
 Steps 1 and 3 are the whole risk. If the portfolio backfill in step 1 stalls,
 the default in §3 means every unbackfilled system resolves to C1 and gets the
@@ -1010,6 +1056,13 @@ checked. See ADR 0025.
     yet — the same gap item 11 records for every class. Opened in gate
     configuration v0.9 by ADR 0059.
 
+16. **Two configuration-management checks block nowhere.** `model-change-record`
+    and `baseline-signed` arrived in v0.10 filing findings at every profile, for the
+    reason item 15 gives. The likely direction is blocking at G2 and above, where a
+    model's version of record is most often contractual; it waits on a warn cycle in
+    a repository that actually governs a model, and none has yet. Opened in gate
+    configuration v0.10 by ADR 0074.
+
 **Closed in v0.4: `spine.version` drift.** Item 4 through v0.3, carried unratified
 since Decision Spine v0.4. The standing recommendation — forced at the next TA
 renewal or promotion — did not survive being read against §4: `ta-valid` and
@@ -1048,7 +1101,7 @@ Three machine-readable artifacts, vendored and checksummed like everything else.
 | `bundle/manifest.json` | Which exact bytes of the above a given evaluation ran against. |
 
 `checks.json` is the new one and it carries the part that was never written down:
-for each of the 29 checks, a stable id, the question it answers in a sentence, its
+for each of the 31 checks, a stable id, the question it answers in a sentence, its
 applicability rule, its waiver eligibility and form, the evidence keys it
 contributes to the receipt, its control mappings, its spine rows, remediation
 text, the version that introduced it, and an **engine contract number**.
@@ -1095,7 +1148,7 @@ stated in terms of a capability rather than a list, and closing it once unlocks
 every check that reads the changed-file set rather than one.
 
 The classes also make the largest integration cost visible at the top rather than
-at the bottom. Seventeen of the 29 checks read one of the six `repo-*` classes.
+at the bottom. Nineteen of the 31 checks read one of the six `repo-*` classes.
 An engine evaluating portfolio records and SBOMs is not most of the way to
 executing this standard, whatever its check count suggests, and an input-class
 declaration says so in one line.

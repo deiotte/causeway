@@ -112,7 +112,7 @@ PY
   && ok "the profile cell decides the verdict: block → fail, warn → advisory, skip → not_run" \
   || bad "the profile cell decides the verdict" "$(jq_ "$WORK/r.json" '{k: v["verdict"] for k, v in d["checks"].items()}')"
 
-bad_v="$(jq_ "$WORK/r.json" '[k for k, v in d["checks"].items() if k not in ("standard-currency","named-approvers","dependency-provenance","composition-state","install-scripts","shortform-closure","oneway-closure","class-scoped-closure","secrets-scan","waiver-expiry","waiver-horizon-60d","as-built-notification","adoption-horizon-60d","dr-plan-of-record","ao-signature-sa510") and v["verdict"] not in ("unsupported","not_run")]')"
+bad_v="$(jq_ "$WORK/r.json" '[k for k, v in d["checks"].items() if k not in ("standard-currency","named-approvers","dependency-provenance","composition-state","install-scripts","shortform-closure","oneway-closure","class-scoped-closure","secrets-scan","waiver-expiry","waiver-horizon-60d","as-built-notification","adoption-horizon-60d","dr-plan-of-record","ao-signature-sa510","model-change-record","baseline-signed") and v["verdict"] not in ("unsupported","not_run")]')"
 [ "$bad_v" = "[]" ] \
   && ok "a check this file does not implement is unsupported or not run, never pass" \
   || bad "a check this file does not implement is unsupported or not run, never pass" "$bad_v"
@@ -580,6 +580,59 @@ gq tag v1.0.0
 gq tag -a v1.0.1 -m "annotated"
 [ "$(tw "['evidence']['release_proof']")" = annotated-tag ] \
   && ok "release_state: an annotated tag outranks it" || bad "annotated tag" "$(tw "['evidence']")"
+
+# model-change-record and baseline-signed: the version of record (ADRs 0073, 0074).
+mc() { "${EVAL[@]}" "$G" --date 2026-11-17 --base main --json > "$WORK/m.json" || true; jq_ "$WORK/m.json" "d['checks']['$1']$2"; }
+[ "$(mc model-change-record "['verdict']")" = not_applicable ] && [ "$(mc baseline-signed "['verdict']")" = not_applicable ] \
+  && ok "model-change-record and baseline-signed: not applicable where no governed artifact is declared" \
+  || bad "not applicable without governed.json" "$(mc model-change-record "") $(mc baseline-signed "")"
+gq checkout -q main
+mkdir -p "$G/baselines" "$G/models" "$G/changes"
+cp "$STANDARD_DIR/templates/baselines-governed.json" "$G/baselines/governed.json"
+printf 'part def Tank;\n' > "$G/models/tank.sysml"; printf 'part def Pump;\n' > "$G/models/pump.sysml"
+gq add -A; gq commit -qm "governed models"
+gq checkout -q -b model-edit
+printf 'part def Tank { attribute capacity; }\n' > "$G/models/tank.sysml"; gq commit -qam "edit without a record"
+[ "$(mc model-change-record "['verdict']")" = advisory ] && [ "$(mc model-change-record "['evidence']['uncovered']")" = "['models/tank.sysml']" ] \
+  && ok "model-change-record: a governed model changed with no change record is a finding" \
+  || bad "model change without record" "$(mc model-change-record "")"
+printf -- '---\nmcr: "0001"\napprover:\n  name:\n  role: CCB chair\nartifacts: [models/tank.sysml]\n---\n' > "$G/changes/MCR-0001-capacity.md"
+gq add -A; gq commit -qm "record, no approver"
+[ "$(mc model-change-record "['evidence']['records_without_approver']")" = "['changes/MCR-0001-capacity.md']" ] \
+  && ok "model-change-record: a change record with no approver's name does not cover the change" \
+  || bad "record without approver" "$(mc model-change-record "")"
+printf -- '---\nmcr: "0001"\napprover:\n  name: Pat Doe\n  role: CCB chair\nartifacts:\n  - models/tank.sysml\n---\n' > "$G/changes/MCR-0001-capacity.md"
+gq commit -qam "approver named"
+[ "$(mc model-change-record "['verdict']")" = pass ] \
+  && ok "model-change-record: a named approver and every changed file listed passes (block-list form too)" \
+  || bad "covered change" "$(mc model-change-record "")"
+gq rm -q models/pump.sysml; gq commit -qm "delete pump"
+[ "$(mc model-change-record "['evidence']['uncovered']")" = "['models/pump.sysml']" ] \
+  && ok "model-change-record: deleting a governed model is a change that needs its record" \
+  || bad "deletion uncovered" "$(mc model-change-record "")"
+"${EVAL[@]}" "$G" --date 2026-11-17 --json > "$WORK/m.json" || true
+[ "$(jq_ "$WORK/m.json" "d['checks']['model-change-record']['verdict']")" = unsupported ] \
+  && ok "model-change-record: with no base it is unsupported" || bad "model-change-record no base" "$(jq_ "$WORK/m.json" "d['checks']['model-change-record']")"
+# baseline-signed reads what tools/baseline.py writes.
+ssh-keygen -q -t ed25519 -N '' -C t -f "$WORK/bkey" >/dev/null
+printf 'pat@example.invalid namespaces="causeway-baseline" %s\n' "$(cut -d' ' -f1-2 "$WORK/bkey.pub")" > "$G/baselines/allowed-signers"
+BLT=(python3 -I "$STANDARD_DIR/tools/baseline.py")
+(cd "$G" && "${BLT[@]}" cut B1 --date 2026-11-10 --approver-name "Pat Doe" --approver-role "CCB chair" \
+   --principal pat@example.invalid --change-record changes/MCR-0001-capacity.md >/dev/null)
+[ "$(mc baseline-signed "['verdict']")" = advisory ] && grep -q "no signature" <<<"$(mc baseline-signed "['evidence']['failures']")" \
+  && ok "baseline-signed: a published baseline with no signature is a finding" || bad "unsigned baseline" "$(mc baseline-signed "")"
+(cd "$G" && "${BLT[@]}" sign B1 --key "$WORK/bkey" >/dev/null)
+[ "$(mc baseline-signed "['verdict']")" = pass ] && [ "$(mc baseline-signed "['evidence']['latest']")" = B1 ] \
+  && ok "baseline-signed: a signed baseline that ties passes" || bad "signed baseline" "$(mc baseline-signed "")"
+gq add -A; gq commit -qm "publish B1"
+sed -i 's/ 2026-11-10 / 2026-11-11 /' "$G/baselines/PUBLISHED"; gq commit -qam "edit a published line"
+grep -q "edited, not appended\|differs from the register" <<<"$(mc baseline-signed "['evidence']['failures']")" \
+  && ok "baseline-signed: a published line edited after the fact is a finding" || bad "edited register" "$(mc baseline-signed "")"
+gq checkout -q HEAD~1 -- baselines/PUBLISHED
+mv "$G/baselines/allowed-signers" "$WORK/as"
+[ "$(mc baseline-signed "['verdict']")" = advisory ] \
+  && ok "baseline-signed: no allowed-signers file is the project's finding, not a pass" || bad "no allowed-signers" "$(mc baseline-signed "")"
+mv "$WORK/as" "$G/baselines/allowed-signers"
 
 rm "$P/system.json"
 "${EVAL[@]}" "$P" --date 2026-11-17 >/dev/null 2>&1 && rc=0 || rc=$?

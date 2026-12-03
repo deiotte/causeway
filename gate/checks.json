@@ -3,7 +3,7 @@
   "$authority": "This file defines WHAT each check means and WHAT INPUT it needs. profiles.json defines WHERE each one blocks. An engine needs both.",
   "schema_version": "1.0",
   "standard_version": "3.1.0",
-  "gate_config_version": "0.9",
+  "gate_config_version": "0.10",
   "spine_version": "0.8",
 
   "input_classes": {
@@ -563,6 +563,69 @@
       "introduced_in": "0.9",
       "engine_contract": 1,
       "open_item": 15,
+      "exit_code": 1
+    },
+    {
+      "id": "model-change-record",
+      "title": "Model change carries its change record",
+      "question": "Does a change to a governed model carry a change record naming every governed file it touches and an approver?",
+      "description": "Applies when the repository declares governed artifacts in baselines/governed.json. Partitions the changed-file set into governed artifacts, by that file's globs, and change records under its change_records directory. Every changed governed file, deletions included, must be listed under artifacts in a change record added or modified by the same change, and each such record must name an approver. The change and its record land in one commit, so the record cannot drift from the edit it describes.",
+      "inputs": [
+        "repo-changeset",
+        "repo-tree"
+      ],
+      "applicability": "not_applicable when the repository declares no governed artifacts, or when the change touches none.",
+      "waiverable": false,
+      "waiver_form": "none",
+      "evidence": [
+        "governed_changed",
+        "change_records",
+        "uncovered",
+        "records_without_approver"
+      ],
+      "controls": [
+        "cm-3",
+        "cm-5",
+        "sa-10"
+      ],
+      "spine_rows": [
+        "SA-8.5"
+      ],
+      "remediation": "Add a change record under the change_records directory (templates/model-change-record.md) listing every governed file the change touches and the person whose merge approves it, in the same pull request.",
+      "introduced_in": "0.10",
+      "engine_contract": 1,
+      "exit_code": 1
+    },
+    {
+      "id": "baseline-signed",
+      "title": "Published baselines verify",
+      "question": "Does every published baseline match the register, carry its approver's valid signature, and has the register only grown?",
+      "description": "Reads baselines/PUBLISHED and every manifest it names. Each manifest's digest, ID, date and predecessor must match its register line; each line supersedes the one before; every change record a manifest names must be in the repository; and each manifest must carry an SSH signature, namespace causeway-baseline, that verifies against the allowed-signers file for the principal the manifest names. With a base revision, a published line that changed or went away fails. ADR 0073 defines the formats.",
+      "inputs": [
+        "repo-tree",
+        "repo-git"
+      ],
+      "applicability": "not_applicable when the repository has published no baseline.",
+      "waiverable": false,
+      "waiver_form": "none",
+      "evidence": [
+        "published",
+        "latest",
+        "signatures",
+        "failures"
+      ],
+      "controls": [
+        "cm-2",
+        "cm-3",
+        "si-7",
+        "sa-10"
+      ],
+      "spine_rows": [
+        "SA-8.8"
+      ],
+      "remediation": "Have the approver sign the manifest (tools/baseline.py sign), restore the register line or manifest that was edited, or add the approver's key to the allowed-signers file through a reviewed change. A published baseline is never edited: cut a new one that supersedes it.",
+      "introduced_in": "0.10",
+      "engine_contract": 1,
       "exit_code": 1
     }
   ]

@@ -308,7 +308,7 @@ def cmd_cut(root: Path, args: dict) -> int:
                                      "# merged is never edited or removed. ADR 0073.\n")
     with reg.open("a", encoding="utf-8") as f:
         f.write(head + f"{bid} {today} sha256:{hashlib.sha256(raw).hexdigest()} supersedes {sup or '-'}\n")
-    print(f"baselines/{bid}.json: {len(files)} files, supersedes {sup or 'none'}")
+    print(f"baselines/{bid}.json: {len(files)} file{'' if len(files) == 1 else 's'}, supersedes {sup or 'none'}")
     print(f"next: the approver signs it — python3 tools/baseline.py sign {bid} --key <their key>")
     return 0
 
