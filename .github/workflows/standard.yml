@@ -183,6 +183,12 @@ jobs:
         if: '!cancelled()'
         run: ./tools/test-impact.sh
 
+      # ADR 0073. A copy of a governed file says whether it is the version of
+      # record, and a register or signature that does not tie is refused.
+      - name: Published baselines verify, and tampering is refused
+        if: '!cancelled()'
+        run: ./tools/test-baseline.sh
+
       # ADR 0063. The reference evaluator matches every conformance fixture,
       # never reports an unsupported check as a pass, and honors the exit codes.
       - name: The reference evaluator matches the conformance fixtures

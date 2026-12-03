@@ -156,6 +156,12 @@ VENDORED=(
   # The credential scan secrets-scan runs. Beside the evaluator that imports it,
   # so a project's gate reads the same rules the standard's own CI does. ADR 0071.
   "tools/scan-secrets.py"
+  # Published baselines for a project's models: cut, sign, verify, check. Runs in
+  # the consuming project, so it travels with the standard. ADR 0073.
+  "tools/baseline.py"
+  "templates/baselines-governed.json"
+  "templates/model-change-record.md"
+  "docs/version-of-record.md"
   "gate/profiles.json"
   "gate/checks.json"
   "gate/gate-configuration.md"

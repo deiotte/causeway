@@ -90,7 +90,7 @@ bash tools/doctor.sh --json
 python3 tools/evaluate.py --coverage
 ```
 
-The 63-file consumer bundle now carries the rules card and its argument in `docs/build-dna/`, the reference evaluator and the credential scan it runs, the register check, the backfill and upgrade skills, and two agents (an ADR author and a security reviewer); the sync also installs Claude Code skill pointers under `.claude/skills/causeway-*`, agent pointers under `.claude/agents/causeway-*`, and seeds `.claude/settings.json`. This install path is exercised on every pull request against an archive signed with a throwaway key (`tools/test-release-archive.sh`); the last download of a published archive that a review exercised end to end was v2.10.0. On a fresh sync, doctor reports:
+The 67-file consumer bundle now carries the rules card and its argument in `docs/build-dna/`, the reference evaluator and the credential scan it runs, the baseline tool that tells a copy of a model whether it is the version of record, the register check, the backfill and upgrade skills, and two agents (an ADR author and a security reviewer); the sync also installs Claude Code skill pointers under `.claude/skills/causeway-*`, agent pointers under `.claude/agents/causeway-*`, and seeds `.claude/settings.json`. This install path is exercised on every pull request against an archive signed with a throwaway key (`tools/test-release-archive.sh`); the last download of a published archive that a review exercised end to end was v2.10.0. On a fresh sync, doctor reports:
 
 ```json
 {
@@ -140,6 +140,7 @@ Measure the trial: onboarding effort, monthly upkeep, a decision the intake chan
 | Intake and design | Recon, Survey, 94-row Decision Spine, ADR and waiver templates | Humans and agents apply the methods; semantic correctness is not automatically established |
 | Shared engineering instructions | Build DNA, topic rules, coding-tool pointers | Instructions cannot enforce agent behavior or approve a release |
 | Distribution | Manifest, pinning, drift detection, signed-release verification, installer, starter upgrades | Integrity checks cover specified surfaces; handled rollback does not establish crash-atomic installation |
+| Models and governed artifacts | Signed baseline manifests, an append-only register, model change records; `tools/baseline.py` answers CURRENT, SUPERSEDED or NOT A VERSION OF RECORD for any copy | Compares hashes only and reads nothing inside a model; no gate check reads it yet; key custody is the project's |
 | Ongoing maintenance | Adoption doctor, constraint-impact reports, field-note queue | Advisory reports depend on the records supplied; no automatic disposition or design change |
 | Product evaluation | 29 check definitions, 16 input classes, four profiles, eight verdicts, receipt contract; `tools/evaluate.py`, a reference evaluator for 20 checks that writes the §7 receipt | The reference evaluator reports 9 checks unsupported; a full engine and evidence infrastructure belong elsewhere |
 | Evaluator conformance | 23 fixtures over 16 checks | They do not establish compatibility across all 29 checks |
@@ -155,7 +156,7 @@ Review date: **2026-10-30**. Security-review baseline: [`5e74d00`](https://githu
 
 | Locally executed evidence | Result | What it supports |
 |---|---|---|
-| `tools/validate.py` | 1338 assertions passed | Internal agreement among the standard's artifacts and guarded references |
+| `tools/validate.py` | 1345 assertions passed | Internal agreement among the standard's artifacts and guarded references |
 | Bundle and adapter checks | Passed | Manifest reproduction and shipped skill pointers |
 | Setup parser, launch, HTTP, and file-write tests | 50 run; one expected skip, no failures | Covered loopback-origin checks, token handling, private atomic writes, `.env` git exclusion, and existing setup behavior |
 | Credential scan / release-authorization suites | 21 / 14 passed; no failures | Synthetic provider-shaped fixtures found in tree and history without echoing them; suppressions exact and named; only a stable release tag on main is authorized. The scan of this repository's tree and history found nothing. Repository settings that hold the signing key (ADR 0054) are not verifiable from a checkout |
