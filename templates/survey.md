@@ -385,8 +385,8 @@ doors to the top and close them first; a two-way door decided wrongly costs a
 refactor, a one-way door decided wrongly costs the program.
 
 **Where a row maps to a spine row, the door is read from the Spine, not authored
-here.** The Decision Spine marks its one-way rows in the `One-way` column — 28 of
-them at spine 0.8 — and `oneway-closure` already gates on that marking. A `DEC-` row
+here.** The Decision Spine marks its one-way rows in the `One-way` column — 29 of
+them at spine 0.9 — and `oneway-closure` already gates on that marking. A `DEC-` row
 that calls a decision two-way when the Spine marks its row `Y` is not a judgment
 call; it is a contradiction, and the Spine wins. Only a row with no spine mapping
 gets a door you decide.

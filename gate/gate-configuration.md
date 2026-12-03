@@ -1,7 +1,7 @@
 # Causeway Gate Configuration
 
 **Version:** 0.11
-**Depends on:** Decision Spine v0.8 (gate profiles G0–G3, criticality class, † rows,
+**Depends on:** Decision Spine v0.9 (gate profiles G0–G3, criticality class, † rows,
 adoption horizon)
 **Implements in:** any conforming engine — see §11 for the engine contract
 **Machine-readable in:** `gate/profiles.json` (resolution + blocking matrix),
@@ -129,7 +129,7 @@ downgrades to a finding. The *Modifiers* subsection below lists them.
 | **800-53 mapped control checks** (existing) | profile/overlay | ○ | • | • | • |
 | **Short-form closure** — 23 rows have ADRs | `decisions/` | •‡ | •‡ | •‡ | •‡ |
 | **Class-scoped closure** — all `Applies` rows closed | `decisions/` | – | ○ | •‡ | •‡ |
-| **One-way door closure** — 28 rows closed before production code | `decisions/` | ○ | •‡ | •‡ | •‡ |
+| **One-way door closure** — 29 rows closed before production code | `decisions/` | ○ | •‡ | •‡ | •‡ |
 | **Named-approver present** — 8 † rows carry a name | ADR frontmatter | • | • | • | • |
 | **Waiver expiry** — no expired waivers | ADR frontmatter | • | • | • | • |
 | **Waiver horizon** — none expiring ≤60 days | ADR frontmatter | ○ | ○ | ○ | ○ |
@@ -175,6 +175,18 @@ governs no model nothing. §10 item 16 tracks their promotion.
 `trace-closure`, added in v0.11, warns everywhere for the same reason and is
 `not_applicable` until the repository's SysML v2 text declares a requirement with a
 short name. §10 item 17 tracks its promotion.
+
+### Conditional spine rows
+
+Spine v0.9 added the first conditional rows, marked `◇` in the spine's `Applies`
+column: SA-10.1 to SA-10.10, owed only by a system that declares an engineering
+model. `profiles.json` `conditional_rows` lists them with the condition, and the
+condition is read from the repository, never declared: for SA-10 it holds when
+`baselines/governed.json` exists. The three closure checks and
+`adoption-horizon-60d` scope a conditional row in only when its condition holds,
+so a system that declares no model sees the same scope it saw at v0.8. An engine
+that does not recognize a condition treats the row as owed, the strict default.
+ADR 0076.
 
 ### Modifiers
 

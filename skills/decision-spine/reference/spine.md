@@ -1,9 +1,31 @@
 # Decision Spine
 
-**Version:** 0.8 (Causeway-coupled)
+**Version:** 0.9 (Causeway-coupled)
 **Layer:** Design. See Build DNA (`AGENTS.md`) for the process layer.
 **Seam:** Every decision here lands in an ADR. That is the only point where the
 design layer and the process layer touch.
+
+**Changes from v0.8:** SA-10 added — *Engineering Models & Digital Thread*, ten
+rows for a system whose design is held in an engineering model: whether there is
+one, where its source of truth lives, its language and interchange format, how
+requirements carry stable IDs, baseline cadence and signer, the configuration
+control board, how each requirement is verified, the model's own marking, and what
+happens to it at retirement. The section is the spine's first **conditional**
+one, marked `◇` in the `Applies` column: it is owed only by a system that declares
+an engineering model, by committing `baselines/governed.json`. A system that
+declares none owes nothing new — no row, no coverage ADR — and its counts below
+are unchanged. SA-10.2 is the twenty-ninth one-way door, owed under the same
+condition. None of the ten is in the short form, and none is a named-approver row:
+the model's marking inherits SA-1.8's approver rather than adding a ninth. Four
+references ratified for them (EIA-649C, DoDI 5000.97, ISO/IEC/IEEE 15288, OMG
+SysML v2). A system that already declares a model owes the section on the adoption
+horizon: 365 days for the C1–C2 rows, 180 for SA-10.2. See ADR 0076.
+
+**v0.9 counts, derived from the table:** 104 rows · 29 one-way doors · 23 in the
+short form · 89 in scope at C2 · 8 named-approver rows, 4 of them in the short
+form · 26 reference entries. The ten `◇` rows add to a system's scope only when it
+declares an engineering model: 99 at C2 and 104 at C1, and 29 one-way doors rather
+than 28.
 
 **Correction in v0.8.** SA-3.13's answer set read *Greenfield / wrapped /
 composed* and disagreed with Build DNA §4, which has named the three composition
@@ -33,9 +55,8 @@ correction and handled the same way: the table is authoritative, so the total is
 restated from it and counted in entries, some of which carry more than one
 document.
 
-**v0.8 counts, derived from the table:** 94 rows · 28 one-way doors · 23 in the
-short form · 89 in scope at C2 · 8 named-approver rows, 4 of them in the short
-form · 22 reference entries. Unchanged from v0.6 — v0.7 was a governance revision
+v0.8's counts were 94 rows · 28 one-way doors · 23 in the short form · 89 in
+scope at C2 · 22 reference entries, unchanged from v0.6 — v0.7 was a governance revision
 and v0.8 corrects one answer set, so no system owes a new row for either and the
 adoption horizon has nothing to bite on.
 
@@ -101,7 +122,8 @@ items are struck through, not deleted.
 **†** — A named-approver row. See *Authority*, below.
 
 **One-way** — `Y` marks a decision that is expensive or impossible to reverse
-once built. Close every `Y` row before writing production code. There are 28.
+once built. Close every `Y` row before writing production code. There are 29,
+one of them (SA-10.2) owed only by a system that declares an engineering model.
 They are the actual architecture; everything else is engineering.
 
 Two shapes of irreversibility live in that column and both count. Most `Y` rows
@@ -120,6 +142,12 @@ control, and no later decision retrieves it.
 
 `C1–C3` = the 23-row short form, required of everything. `C1–C2` = C3 may skip.
 `C1` = mission-critical only.
+
+`◇` after the classes = **conditional**: owed only when the condition the section
+states holds. SA-10's condition is that the system declares an engineering model
+by committing `baselines/governed.json`. The condition is read from the
+repository, never asserted, so the gate derives it the way it derives the profile,
+and `gate/profiles.json` lists the rows it covers.
 
 The three meanings above are index entries, not the test. **How a system arrives
 at its class — and at its tier — is `reference/placement.md`:** four questions,
@@ -509,16 +537,61 @@ The section everyone skips, and the one that costs the most when skipped.
 
 **References:** NARA General Records Schedules (SA-9.4 — disposition is a legal obligation) · Building Evolutionary Architectures (SA-9.1 — lock-in as an architectural property) · Cloud FinOps (SA-9.2 — egress cost modeling)
 
+## SA-10 · Engineering Models & Digital Thread
+
+For a system whose design lives in an engineering model — SysML, UAF, or a
+modeling tool's repository — rather than only in code and prose.
+
+**Applies when the system declares an engineering model** (`◇`), by committing
+`baselines/governed.json` (ADR 0073). A system without one owes none of these rows
+and writes nothing to say so. The declaration is a file the gate can read rather
+than a field anyone sets: a program that holds a model and has not declared it has
+not escaped the section, it has skipped ADR 0073's first step, and its models are
+ungoverned, which is the larger finding.
+
+"Model" here is an engineering model of the system. A machine-learning model the
+system runs is SA-5.15 and SA-5.16.
+
+The mechanics these rows decide between are Causeway ADRs 0073 to 0075:
+`baselines/governed.json` names the governed files, `baselines/PUBLISHED` holds
+signed baselines of them, a change record travels with each change, and a
+requirement's SysML v2 short name is the thread `trace-closure` follows.
+
+| ID | Decision | Answer set | One-way | Applies | Evidence |
+|---|---|---|---|---|---|
+| SA-10.1 | What does the governed model consist of? | SysML v2 text / tool-native files with committed exports / both, and which paths | N | C1–C2 ◇ | `baselines/governed.json` `artifacts` |
+| SA-10.2 | Where is the model's source of truth? | Text in git / modeling-tool repository with committed exports / PLM system | Y | C1–C2 ◇ | `governed.json` `source_of_truth`, and the ADR |
+| SA-10.3 | Which modeling language, at which version? | SysML v2 / SysML v1.x / UAF / other, with the version pinned | N | C1–C2 ◇ | Language and version pin in the ADR |
+| SA-10.4 | In what format does the model move between tools and organizations? | SysML v2 textual / Systems Modeling API JSON / XMI / tool-native only | N | C1–C2 ◇ | Interchange format named, with a byte-stable export proven |
+| SA-10.5 | How does each requirement carry a stable ID the rest of the record can cite? | SysML v2 short name / tool ID mirrored into text / external requirements tool ID | N | C1–C2 ◇ | `tools/trace.py` report; `trace-closure` receipt |
+| SA-10.6 | When is a baseline published, and who signs it? | Per milestone / per release / per approved change + named signer | N | C1–C2 ◇ | `baselines/PUBLISHED`, `allowed-signers`; `baseline-signed` receipt |
+| SA-10.7 | Who approves a change to the model? | Configuration control board: named chair and members / single approver | N | C1–C2 ◇ | CCB charter; approver names in `changes/` |
+| SA-10.8 | How is each requirement verified? | Test / analysis / inspection / demonstration, per requirement | N | C1–C2 ◇ | Verification cases in the model; `trace-closure` receipt |
+| SA-10.9 | What marking does the model itself carry? | Uncontrolled / CUI / export-controlled (ITAR, EAR) / classified level | N | C1–C2 ◇ | Marking on the governed files; consistent with SA-1.8 |
+| SA-10.10 | When the system retires, what happens to its model? | Archive with the final signed baseline / transfer to sustainment / destroy + verification | N | C1–C2 ◇ | Disposition plan, alongside SA-9.4 |
+
+**SA-10.2 is one-way** because moving a model's source of truth — from a tool's
+repository to text, or into a PLM system — means migrating every element, every
+relationship and the history, and the tools rarely agree on what an element is.
+It is a re-baseline, not an edit.
+
+**SA-10.9 has no approver of its own.** The marking a model carries is set by the
+same person who answers for SA-1.8: a model cannot be less controlled than the
+data it describes, and a second named approver for the same question would be two
+answers to one inquiry.
+
+**References:** EIA-649C (SA-10.6–10.7 — configuration identification, change control, status accounting and audit) · DoDI 5000.97 (SA-10 — digital engineering as the authoritative source of truth) · ISO/IEC/IEEE 15288 (SA-10.8 — verification as a technical process) · OMG SysML v2 and the Systems Modeling API (SA-10.3–10.5) · NIST SP 800-53 CM-2, CM-3, SI-7 (SA-10.6 — the baseline configuration and its integrity)
+
 ---
 
 ## The one-way doors
 
-Twenty-eight rows. If you close nothing else before code, close these.
+Twenty-nine rows. If you close nothing else before code, close these.
 
 SA-1.1 · SA-1.2 · SA-1.7 · SA-1.8 † · SA-1.9 † · SA-1.14 · SA-2.1 · SA-2.2 ·
 SA-2.3 · SA-2.11 † · SA-3.1 · SA-3.3 · SA-3.4 · SA-3.5 · SA-3.6 · SA-3.8 ·
 SA-4.1 · SA-4.2 · SA-4.7 · SA-5.1 · SA-5.2 · SA-5.3 · SA-5.7 † · SA-5.10 † ·
-SA-5.14 · SA-5.16 † · SA-7.1 · SA-7.4
+SA-5.14 · SA-5.16 † · SA-7.1 · SA-7.4 · SA-10.2
 
 ---
 
@@ -559,8 +632,8 @@ radius stops at the team that built it.
 | 22 | SA-9.3 | Sunset criteria |
 | 23 | SA-9.4 † | Data disposition at decommission |
 
-Eleven of the twenty-eight one-way doors are in the short form. The other
-seventeen are absent because a C3 system that outgrows its class should
+Eleven of the twenty-nine one-way doors are in the short form. The other
+eighteen are absent because a C3 system that outgrows its class should
 re-declare at SA-1.1 and pick up the full spine — the escape hatch is
 reclassification, not partial rigor.
 
@@ -579,7 +652,7 @@ References are attached at **section level**, not row level. Row-level pointers
 would be roughly ninety citations to maintain against editions that move; the
 gain in precision does not pay for the maintenance.
 
-All twenty-two entries below are ratified as of v0.6. No section carries a gap.
+All twenty-six entries below are ratified as of v0.9. No section carries a gap.
 The count is of table rows; a few entries carry more than one document.
 
 ### Architecture and design
@@ -609,7 +682,7 @@ The count is of table rows; a few entries carry more than one document.
 | Resource | Feeds | Use for |
 |---|---|---|
 | **NIST SP 800-207** | SA-5.2–5.3, SA-5.10 | Zero Trust: policy engine, PDP, PEP. |
-| **NIST SP 800-37 · SP 800-53** | SA-5.9–5.10 | Control allocation, inheritance, common-control providers, boundary definition. |
+| **NIST SP 800-37 · SP 800-53** | SA-5.9–5.10, SA-10.6 | Control allocation, inheritance, common-control providers, boundary definition. CM-2, CM-3 and SI-7 for a model's baseline configuration and its integrity. |
 | **NIST SP 800-161r1** | SA-5.8, SA-5.14 | Cyber supply chain risk management. The source behind treating a package registry as a supplier rather than as infrastructure. |
 | **SLSA** (Supply-chain Levels for Software Artifacts) | SA-5.8, SA-5.14, SA-8.8 | Build provenance and integrity levels. The vocabulary for what an attestation actually asserts. |
 | **DoD CIO cATO memo (Feb 2022) · OSCAL spec** | SA-5.11, SA-5.13 | The precedent Tactical Authorization rests on, and the evidence format. |
@@ -618,6 +691,15 @@ The count is of table rows; a few entries carry more than one document.
 | **OWASP Top 10 for LLM Applications** | SA-5.15, SA-5.16 | Prompt injection, insecure output handling, sensitive information disclosure. The catalogue of what a generalized tool surface and an unredacted prompt actually expose. |
 | **NIST AI RMF** (AI 100-1) · **Generative AI Profile** (AI 600-1) | SA-5.15, SA-5.16 | Govern / map / measure / manage. The source behind putting a named human on inference egress rather than leaving it to engineering discretion. |
 | **NIST SP 800-122** | SA-2.12, SA-5.16 | PII confidentiality, de-identification, and what "removed" has to mean to count. |
+
+### Systems engineering and configuration management
+
+| Resource | Feeds | Use for |
+|---|---|---|
+| **EIA-649C** (SAE, Configuration Management Standard) | SA-10.6–10.7 | The four configuration-management functions: identification, change control, status accounting, audit. The source behind a baseline and a change record being two different things. |
+| **DoDI 5000.97** (Digital Engineering) | SA-10 | Digital models as the authoritative source of truth across the life cycle. The policy behind SA-10.1 and SA-10.2 being asked at all. |
+| **ISO/IEC/IEEE 15288** | SA-10.8 | System life cycle processes. Verification as its own technical process, and the method vocabulary SA-10.8 answers in. |
+| **OMG SysML v2** · **Systems Modeling API and Services** | SA-10.3–10.5 | The language, its textual notation, short names as stable identifiers, and the standard API for moving a model between tools. |
 
 ## Packaging
 
@@ -630,7 +712,7 @@ human would otherwise make badly:
    gate, SAD Outline at delivery. Choosing correctly *is* the skill; a user who
    already knew which view they wanted would not need it.
 2. **Filter by class and tier.** Read SA-1.1 and SA-1.14, apply the `Applies`
-   column and the gate matrix, and never show a C3 team 94 rows.
+   column and the gate matrix, and never show a C3 team 104 rows.
 3. **Enforce the ADR seam.** A decision without an ADR reference is not closed.
    The skill says so rather than accepting prose.
 4. **Surface waivers by expiry.** Anything expiring inside 60 days gets raised
@@ -642,7 +724,7 @@ information needed to pick correctly, which inverts the whole point.
 
 ---
 
-## Open questions for v0.9
+## Open questions for v0.10
 
 **Numbers are stable from v0.8.** A closed question keeps its number and its entry,
 marked closed with the resolution — the rule `gate/gate-configuration.md` §10 states
@@ -697,9 +779,10 @@ the adoption horizon, above. See ADR 0005.
    evaluation, non-determinism as a reliability property, model version pinning,
    or what an SLO means for a component whose output distribution moves under
    you. Those are real decision surfaces and they are not in this spine. The
-   question is whether they are spine rows, an SA-10 section, or a separate
+   question is whether they are spine rows, a section of their own, or a separate
    instrument — and the honest answer today is that we have not built enough of
-   them to know.
+   them to know. (v0.9 gave SA-10 to engineering models, ADR 0076; a section for
+   AI-system rows, if it comes, takes the next free number.)
 6. **Does the adoption horizon survive its first expiry?** Nothing expires until
    2027-02-04, when SA-5.16 starts blocking on systems that closed against v0.5.
    The horizon is ratified on the argument that a dated finding converts to

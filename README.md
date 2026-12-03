@@ -64,7 +64,7 @@ An established team already maintaining equivalent decisions, instructions, evid
 
 A disposable script, a small bug fix, or an exploratory spike usually needs less process. The Survey explicitly excludes those cases. You can borrow a rule or template without claiming full adoption.
 
-**The cost is real.** Maintainers own placement, decision coverage, exceptions, waivers, pin updates, field-note answers, and evaluator integration. The standard estimates an afternoon for contributor onboarding and half an hour per field note; those are estimates awaiting outside-adopter measurements. Maintainer workload has no established monthly figure. The C3 short form still scopes 23 decision rows; C2 scopes 89 and C1 scopes 94. Those are coverage rows, not measured hours or necessarily separate ADR files.
+**The cost is real.** Maintainers own placement, decision coverage, exceptions, waivers, pin updates, field-note answers, and evaluator integration. The standard estimates an afternoon for contributor onboarding and half an hour per field note; those are estimates awaiting outside-adopter measurements. Maintainer workload has no established monthly figure. The C3 short form still scopes 23 decision rows; C2 scopes 89 and C1 scopes 94, plus ten more for a system that declares an engineering model. Those are coverage rows, not measured hours or necessarily separate ADR files.
 
 Causeway also has architectural opinions: services by default, vendor adapters, and a preference for avoiding npm where the choice is open. A modular monolith is a documented example of an owned deviation. Adopting the standard means accepting or explicitly addressing its defaults. Organizational policy takes precedence, and only its actual authority can grant an exception to it.
 
@@ -137,7 +137,7 @@ Measure the trial: onboarding effort, monthly upkeep, a decision the intake chan
 
 | Area | Implemented here | Boundary |
 |---|---|---|
-| Intake and design | Recon, Survey, 94-row Decision Spine, ADR and waiver templates | Humans and agents apply the methods; semantic correctness is not automatically established |
+| Intake and design | Recon, Survey, 104-row Decision Spine, ADR and waiver templates | Humans and agents apply the methods; semantic correctness is not automatically established |
 | Shared engineering instructions | Build DNA, topic rules, coding-tool pointers | Instructions cannot enforce agent behavior or approve a release |
 | Distribution | Manifest, pinning, drift detection, signed-release verification, installer, starter upgrades | Integrity checks cover specified surfaces; handled rollback does not establish crash-atomic installation |
 | Models and governed artifacts | Signed baseline manifests, an append-only register, model change records; `tools/baseline.py` answers CURRENT, SUPERSEDED or NOT A VERSION OF RECORD for any copy | Compares hashes only and reads nothing inside a model; two gate checks read it, warn-only; key custody is the project's |
@@ -146,7 +146,7 @@ Measure the trial: onboarding effort, monthly upkeep, a decision the intake chan
 | Evaluator conformance | 27 fixtures over 18 checks | They do not establish compatibility across all 32 checks |
 | ServiceNow | Optional responsibility/evidence mapping and JSON projection; overlay 1.14 | No ServiceNow connector, ATF runner, Instance Scan collector, or complete evidence-to-receipt integration |
 
-Profiles derive from architectural tier and criticality, rather than being selected independently. The current Decision Spine is 0.8 and gate configuration is 0.11. Required checks that cannot execute must not be represented as success. `tests-with-source` remains advisory at every profile.
+Profiles derive from architectural tier and criticality, rather than being selected independently. The current Decision Spine is 0.9 and gate configuration is 0.11. Required checks that cannot execute must not be represented as success. `tests-with-source` remains advisory at every profile.
 
 Named approvers are required records on eight decision rows. A person's name in a file does not authenticate approval. An evidence reference does not establish the evidence is adequate. A green standard-validation run does not validate a consuming product or establish an ATO, accreditation, security, or production readiness.
 
@@ -156,7 +156,7 @@ Review date: **2026-10-30**. Security-review baseline: [`5e74d00`](https://githu
 
 | Locally executed evidence | Result | What it supports |
 |---|---|---|
-| `tools/validate.py` | 1503 assertions passed | Internal agreement among the standard's artifacts and guarded references |
+| `tools/validate.py` | 1511 assertions passed | Internal agreement among the standard's artifacts and guarded references |
 | Bundle and adapter checks | Passed | Manifest reproduction and shipped skill pointers |
 | Setup parser, launch, HTTP, and file-write tests | 50 run; one expected skip, no failures | Covered loopback-origin checks, token handling, private atomic writes, `.env` git exclusion, and existing setup behavior |
 | Credential scan / release-authorization suites | 21 / 14 passed; no failures | Synthetic provider-shaped fixtures found in tree and history without echoing them; suppressions exact and named; only a stable release tag on main is authorized. The scan of this repository's tree and history found nothing. Repository settings that hold the signing key (ADR 0054) are not verifiable from a checkout |
