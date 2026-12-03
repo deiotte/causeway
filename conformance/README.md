@@ -35,22 +35,35 @@ cause. When adding a fixture, copy the baseline and change one thing.
 
 ## Scope, stated honestly
 
-`expectations.json` covers **12 of the 29 checks**: the five in the Phase 1
-vertical slice, and the seven ADR 0071 added beside them. The five were chosen to
-exercise every input class the slice needs — `repo-lock`, `repo-decisions`,
+`expectations.json` covers **16 of the 29 checks**: the five in the Phase 1
+vertical slice, the seven ADR 0071 added beside them, and the four ADR 0072 added
+that read a report the project's CI produces. The five were chosen to exercise
+every input class the slice needs — `repo-lock`, `repo-decisions`,
 `repo-manifests`, `system-record`, `repo-tree` — rather than to be representative
 of the standard. The seven read those same classes plus `gate-config`
 (`ato-gate.json`): `secrets-scan`, `waiver-expiry`, `waiver-horizon-60d`,
 `as-built-notification`, `adoption-horizon-60d`, `dr-plan-of-record` and
-`ao-signature-sa510`.
+`ao-signature-sa510`. The four read `sbom`, `baseline`, `vuln-report`,
+`sast-report` and `ci-results`: `sbom-drift`, `known-vulnerabilities`,
+`static-analysis` and `contract-tests`.
 
 Because `dr-plan-of-record` blocks at G2 and every fixture resolves to G2, every
 fixture carries an SA-7.4 ADR naming its DR posture, and `missing-dr-plan` is the
-one without it. `committed-secret` holds AWS's documented example access key ID,
-which no one was ever issued; the standard's own scan suppresses it by
-fingerprint in `tools/secret-scan-allow.json`, and an engine must find it.
+one without it. For the same reason every fixture carries an `evidence/`
+directory with a clean copy of each CI report — an SBOM and its matching baseline,
+an empty vulnerability report, a SARIF file with no results and a green JUnit
+contract suite — and each Group B fixture changes exactly one of them.
+`committed-secret` holds AWS's documented example access key ID, which no one was
+ever issued; the standard's own scan suppresses it by fingerprint in
+`tools/secret-scan-allow.json`, and an engine must find it.
 
-The remaining 17 get fixtures as engines implement them. A fixture with no engine
+`tests-with-source` is implemented and is not in scope. Its input is the set of
+files a change touched against a base, and a fixture directory has no history to
+diff. Saying that in `expectations.json` needs a schema change (Build DNA open item
+12, blocked on `conformance-schema`); until then `tools/test-evaluate.sh` exercises
+it against a real git history.
+
+The remaining 13 get fixtures as engines implement them. A fixture with no engine
 executing it is an untested assertion that reads like a guarantee, and shipping 29
 of those would make this directory worse than empty.
 

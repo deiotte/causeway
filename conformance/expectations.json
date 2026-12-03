@@ -17,9 +17,13 @@
       "as-built-notification",
       "adoption-horizon-60d",
       "dr-plan-of-record",
-      "ao-signature-sa510"
+      "ao-signature-sa510",
+      "sbom-drift",
+      "known-vulnerabilities",
+      "static-analysis",
+      "contract-tests"
     ],
-    "$comment": "The Phase 1 vertical slice, then Group A. The first five were chosen to cover every input class the slice needs — repo-lock, repo-decisions, repo-manifests, system-record and repo-tree — rather than to be representative. ADR 0071 added the seven checks that read only those same classes plus gate-config (ato-gate.json): secrets-scan, the two waiver checks, as-built-notification, adoption-horizon-60d, dr-plan-of-record and ao-signature-sa510. Every fixture carries an SA-7.4 ADR naming its DR posture from then on, because dr-plan-of-record blocks at G2 and every fixture resolves to G2. Fixtures for the remaining checks land as those checks are implemented; a fixture with nothing executing it is an untested assertion."
+    "$comment": "The Phase 1 vertical slice, then Group A. The first five were chosen to cover every input class the slice needs — repo-lock, repo-decisions, repo-manifests, system-record and repo-tree — rather than to be representative. ADR 0071 added the seven checks that read only those same classes plus gate-config (ato-gate.json): secrets-scan, the two waiver checks, as-built-notification, adoption-horizon-60d, dr-plan-of-record and ao-signature-sa510. Every fixture carries an SA-7.4 ADR naming its DR posture from then on, because dr-plan-of-record blocks at G2 and every fixture resolves to G2. ADR 0072 added the four that read a report the project's CI produces — sbom-drift, known-vulnerabilities, static-analysis and contract-tests — and every fixture gained an evidence/ directory holding a clean copy of each report. tests-with-source is implemented and not in scope: its input is a changeset against a base, which a fixture directory cannot carry (Build DNA open item 12, blocked on conformance-schema). Fixtures for the remaining checks land as those checks are implemented; a fixture with nothing executing it is an untested assertion."
   },
   "exit_code_precedence": [
     4,
@@ -52,7 +56,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         }
       }
     },
@@ -78,7 +86,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "evidence": {
           "named-approvers": {
@@ -111,7 +123,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "evidence": {
           "standard-currency": {
@@ -142,7 +158,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         }
       }
     },
@@ -168,7 +188,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "evidence": {
           "dependency-provenance": {
@@ -204,7 +228,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "evidence": {
           "install-scripts": {
@@ -237,7 +265,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "evidence": {
           "composition-state": {
@@ -268,7 +300,11 @@
           "as-built-notification": "error",
           "adoption-horizon-60d": "error",
           "dr-plan-of-record": "error",
-          "ao-signature-sa510": "error"
+          "ao-signature-sa510": "error",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "must_not": {
           "named-approvers": [
@@ -319,7 +355,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "pass"
+          "ao-signature-sa510": "pass",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "evidence": {
           "named-approvers": {
@@ -350,7 +390,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "evidence": {
           "secrets-scan": {
@@ -383,7 +427,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "evidence": {
           "waiver-expiry": {
@@ -417,7 +465,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "evidence": {
           "waiver-horizon-60d": {
@@ -451,7 +503,11 @@
           "as-built-notification": "fail",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "evidence": {
           "as-built-notification": {
@@ -484,7 +540,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "fail",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "evidence": {
           "dr-plan-of-record": {
@@ -515,7 +575,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "advisory"
+          "ao-signature-sa510": "advisory",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "evidence": {
           "ao-signature-sa510": {
@@ -546,7 +610,11 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "pass",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
         },
         "evidence": {
           "adoption-horizon-60d": {
@@ -581,7 +649,224 @@
           "as-built-notification": "not_applicable",
           "adoption-horizon-60d": "unsupported",
           "dr-plan-of-record": "pass",
-          "ao-signature-sa510": "not_applicable"
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
+        }
+      }
+    },
+    {
+      "id": "sbom-drift-added",
+      "description": "`g2-compliant` with one component in the build's SBOM that the approved baseline does not have. Drift blocks at every profile, and the remedy is a reviewed re-baseline, not a quieter report.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 1,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "fail",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
+        },
+        "evidence": {
+          "sbom-drift": {
+            "drift_added": [
+              "pkg:npm/left-pad@1.3.0"
+            ],
+            "drift_removed": [],
+            "drift_changed": [],
+            "component_count": 3
+          }
+        }
+      }
+    },
+    {
+      "id": "sbom-baseline-missing",
+      "description": "The build's SBOM with no approved baseline beside it. Nothing to compare against is `unsupported`, and an unsupported check whose cell blocks exits 4 (gate-configuration.md §11): the run evaluated nothing, so it cannot pass.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 4,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "unsupported",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
+        }
+      }
+    },
+    {
+      "id": "vuln-past-window",
+      "description": "Two high-severity matches, one first seen exactly 30 days before the evaluation date and one 31. Thirty days is the high window, so the first is inside it and the second is past it. A finding at G2, where the cell is warn.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 0,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "advisory",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
+        },
+        "evidence": {
+          "known-vulnerabilities": {
+            "past_window": [
+              "express@4.21.2 GHSA-0000-0000-0002 (high, open 31d, due 2026-08-08)"
+            ],
+            "oldest_open_days": 31
+          }
+        }
+      }
+    },
+    {
+      "id": "vuln-report-missing",
+      "description": "No vulnerability report. A missing report has not found zero vulnerabilities: `unsupported`, never a pass, and at a warn cell it files a finding and does not block.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 0,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "unsupported",
+          "static-analysis": "pass",
+          "contract-tests": "pass"
+        }
+      }
+    },
+    {
+      "id": "sast-unjustified-suppression",
+      "description": "An error-level SARIF result, its level taken from the rule's default, suppressed in source with an empty justification. A silenced result that does not say why is unresolved.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 0,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "advisory",
+          "contract-tests": "pass"
+        },
+        "evidence": {
+          "static-analysis": {
+            "errors_unresolved": [
+              "sql-injection src/cases.js:40"
+            ],
+            "suppressions": 1,
+            "suppressions_without_justification": 1
+          }
+        }
+      }
+    },
+    {
+      "id": "contract-suite-red",
+      "description": "A JUnit result for the consumer contract suite with two failures. Contract tests block at G2.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 1,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "fail"
+        },
+        "evidence": {
+          "contract-tests": {
+            "failed": 2,
+            "suites": 1
+          }
         }
       }
     }

@@ -14,6 +14,8 @@ set -euo pipefail
 STANDARD_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)"
 WORK="$(mktemp -d)"
 trap 'rm -rf "$WORK"' EXIT
+# CI on a pull request sets GITHUB_BASE_REF; every case here states its own base.
+unset GITHUB_BASE_REF
 EVAL=(python3 -I "$STANDARD_DIR/tools/evaluate.py" --standard "$STANDARD_DIR")
 
 PASS=0
@@ -374,6 +376,210 @@ wv 2026-11-17
   && ok "a suppression by exact rule, path and fingerprint clears it" \
   || bad "a suppressed finding" "$(jq_ "$WORK/w.json" 'd["checks"]["secrets-scan"]')"
 rm -r "$P/tools" "$P/settings.ini"
+
+# ── Group B: reports the project's CI produces (ADR 0072) ──────────────────
+E="$P/evidence"; mkdir -p "$E"
+gb() { "${EVAL[@]}" "$P" --date "${1:-2026-11-17}" --json > "$WORK/g.json" || true; }
+v_() { jq_ "$WORK/g.json" "d['checks']['$1']['verdict']"; }
+e_() { jq_ "$WORK/g.json" "d['checks']['$1']['evidence']$2"; }
+
+gb
+[ "$(v_ sbom-drift)" = unsupported ] && [ "$(v_ known-vulnerabilities)" = unsupported ] \
+  && [ "$(v_ static-analysis)" = unsupported ] && [ "$(e_ contract-tests "['reason']" | grep -c 'no JUnit')" = 1 ] \
+  && ok "no report is unsupported for every Group B check, never pass" \
+  || bad "missing reports are unsupported" "$(jq_ "$WORK/g.json" '{k: d["checks"][k]["verdict"] for k in ("sbom-drift","known-vulnerabilities","static-analysis","contract-tests")}')"
+
+# sbom-drift: CycloneDX, the build's own root component never counts.
+cdx() { python3 - "$@" <<'PY'
+import json, sys
+out, ver = sys.argv[1], sys.argv[2]
+comps = [{"type": "library", "name": "requests", "version": "2.32.3", "purl": "pkg:pypi/requests@2.32.3"},
+         {"type": "library", "group": "org.acme", "name": "core", "version": ver,
+          "components": [{"type": "library", "name": "idna", "version": "3.7", "purl": "pkg:pypi/idna@3.7"}]}]
+if len(sys.argv) > 3:
+    comps.append({"type": "library", "name": sys.argv[3], "version": "1.0.0", "purl": f"pkg:npm/{sys.argv[3]}@1.0.0"})
+json.dump({"bomFormat": "CycloneDX", "specVersion": "1.6",
+           "metadata": {"component": {"name": "the-app", "version": sys.argv[2] + "-build"}},
+           "components": comps}, open(out, "w"))
+PY
+}
+cdx "$E/sbom-baseline.json" 1.4.0; cdx "$E/sbom.json" 1.4.0
+gb
+[ "$(v_ sbom-drift)" = pass ] && [ "$(e_ sbom-drift "['component_count']")" = 3 ] \
+  && ok "sbom-drift: same inventory passes; nested components count, the root does not" \
+  || bad "sbom-drift baseline match" "$(e_ sbom-drift '')"
+cdx "$E/sbom.json" 1.5.0 left-pad
+gb
+[ "$(v_ sbom-drift)" = fail ] && [ "$(e_ sbom-drift "['drift_added']")" = "['pkg:npm/left-pad@1.0.0']" ] \
+  && [ "$(e_ sbom-drift "['drift_changed']")" = "['org.acme/core: 1.4.0 -> 1.5.0']" ] \
+  && ok "sbom-drift: an added component and a version shift are drift, and block" \
+  || bad "sbom-drift drift" "$(e_ sbom-drift '')"
+python3 - "$E/sbom.json" <<'PY'
+import json, sys
+json.dump({"spdxVersion": "SPDX-2.3", "documentDescribes": ["SPDXRef-app"], "packages": [
+  {"SPDXID": "SPDXRef-app", "name": "the-app", "versionInfo": "9.9"},
+  {"SPDXID": "SPDXRef-1", "name": "requests", "versionInfo": "2.32.3",
+   "externalRefs": [{"referenceType": "purl", "referenceLocator": "pkg:pypi/requests@2.32.3"}]},
+  {"SPDXID": "SPDXRef-2", "name": "org.acme/core", "versionInfo": "1.4.0"},
+  {"SPDXID": "SPDXRef-3", "name": "idna", "versionInfo": "3.7",
+   "externalRefs": [{"referenceType": "purl", "referenceLocator": "pkg:pypi/idna@3.7"}]}]}, open(sys.argv[1], "w"))
+PY
+gb
+[ "$(v_ sbom-drift)" = pass ] && [ "$(e_ sbom-drift "['sbom_format']")" = SPDX ] \
+  && ok "sbom-drift: an SPDX build against a CycloneDX baseline compares by purl, the described root excluded" \
+  || bad "sbom-drift SPDX" "$(e_ sbom-drift '')"
+echo '{"not": "an sbom"}' > "$E/sbom.json"
+gb
+[ "$(v_ sbom-drift)" = error ] && ok "sbom-drift: a file that is neither format is an error, not a pass" || bad "sbom-drift unknown format" "$(v_ sbom-drift)"
+rm "$E/sbom.json" "$E/sbom-baseline.json"
+
+# known-vulnerabilities: age against the window, the exploited list's due date.
+vr() { python3 -c 'import json,sys; json.dump({"generated": "2026-11-17", "sources": ["osv"], "matches": json.loads(sys.argv[2])}, open(sys.argv[1], "w"))' "$E/vulnerabilities.json" "$1"; }
+vr '[{"component": "a", "version": "1", "advisory": "GHSA-1", "severity": "high", "first_seen": "2026-10-18"}]'
+gb
+[ "$(v_ known-vulnerabilities)" = pass ] && [ "$(e_ known-vulnerabilities "['oldest_open_days']")" = 30 ] \
+  && ok "known-vulnerabilities: a high open exactly 30 days is inside its window" \
+  || bad "high at 30 days" "$(e_ known-vulnerabilities '')"
+vr '[{"component": "a", "version": "1", "advisory": "GHSA-1", "severity": "HIGH", "first_seen": "2026-10-17"}]'
+gb
+[ "$(v_ known-vulnerabilities)" = advisory ] && [ "$(e_ known-vulnerabilities "['past_window']" | grep -c 'open 31d')" = 1 ] \
+  && ok "known-vulnerabilities: 31 days is past it (a finding while the cell is warn)" \
+  || bad "high at 31 days" "$(e_ known-vulnerabilities '')"
+vr '[{"component": "b", "version": "2", "advisory": "CVE-2", "severity": "moderate", "first_seen": "2026-11-10", "known_exploited": {"list": "CISA KEV", "due": "2026-11-16"}}, {"component": "c", "version": "3", "advisory": "CVE-3", "severity": "weird", "first_seen": "2026-11-01"}]'
+gb
+python3 - "$WORK/g.json" <<'PY' && ok "known-vulnerabilities: a known-exploited match takes the list's earlier due date; an unrated one gets the critical window" || bad "kev and unrated" "$(e_ known-vulnerabilities '')"
+import json, sys
+ev = json.load(open(sys.argv[1]))["checks"]["known-vulnerabilities"]["evidence"]
+assert any("CVE-2" in p and "due 2026-11-16" in p for p in ev["past_window"]), ev
+assert any("CVE-3" in p for p in ev["past_window"]) and ev["unrated_as_critical"] == ["c@3 CVE-3"], ev
+assert ev["known_exploited"] == ["b@2 CVE-2"] and ev["findings_by_severity"]["critical"] == 1, ev
+PY
+echo '{ "vulnerability_windows": { "high": 20, "low": 400 } }' > "$P/ato-gate.json"
+vr '[{"component": "a", "version": "1", "advisory": "GHSA-1", "severity": "high", "first_seen": "2026-10-25"}]'
+gb
+python3 - "$WORK/g.json" <<'PY' && ok "ato-gate.json shortens a window and cannot lengthen one" || bad "window overrides" "$(e_ known-vulnerabilities '')"
+import json, sys
+ev = json.load(open(sys.argv[1]))["checks"]["known-vulnerabilities"]["evidence"]
+assert ev["windows_applied"]["high"] == 20 and ev["windows_applied"]["low"] == 180, ev
+assert len(ev["past_window"]) == 1 and "windows_not_lengthened" in ev, ev
+PY
+rm "$P/ato-gate.json"
+
+# First-seen comes from an earlier receipt when the scanner does not supply it.
+vr '[{"component": "a", "version": "1", "advisory": "GHSA-1", "severity": "high"}]'
+"${EVAL[@]}" "$P" --date 2026-09-01 --receipt --advisory > /dev/null 2>&1
+ls "$E"/sbom-runs/2026-09-01T*.json >/dev/null 2>&1 && ok "--receipt writes evidence/sbom-runs/<date>T<time>Z.json" || bad "--receipt writes a receipt"
+gb 2026-11-17
+[ "$(e_ known-vulnerabilities "['matches_seen'][0]['first_seen']")" = 2026-09-01 ] \
+  && [ "$(v_ known-vulnerabilities)" = advisory ] \
+  && ok "a match with no first_seen keeps the date its first receipt recorded, so regenerating the report does not reset the clock" \
+  || bad "first-seen from receipts" "$(e_ known-vulnerabilities '')"
+python3 - "$E"/sbom-runs/2026-09-01T*.json <<'PY' && ok "the receipt carries the §7 causeway block and the §11 replay fields" || bad "receipt contents"
+import json, sys
+r = json.load(open(sys.argv[1]))
+c = r["causeway"]
+for k in ("tier", "criticality_class", "gate_profile", "release_state", "release_proof", "spine_version",
+          "spine_closed_against", "rows_in_scope", "rows_closed", "rows_in_adoption", "named_approvers_present",
+          "standard_age_days", "tests_with_source"):
+    assert k in c, k
+assert c["gate_profile"] == "G0" and c["release_state"] == "pre_release", c
+assert r["bundle_digest"].startswith("sha256:") and r["engine"]["name"] == "causeway-reference-evaluator", r
+assert r["engine_contract"]["sbom-drift"] == 1 and "ci-results" in r["input_classes"], r
+assert r["partial"] is True and "known-vulnerabilities" in r["checks"], r
+PY
+rm -r "$E/sbom-runs" "$E/vulnerabilities.json"
+
+# static-analysis: SARIF 2.1.0, justified or unresolved.
+sarif() { python3 - "$E/static-analysis.sarif" "$1" <<'PY'
+import json, sys
+json.dump({"version": "2.1.0", "runs": [{"tool": {"driver": {"name": "semgrep",
+  "rules": [{"id": "sql-injection", "defaultConfiguration": {"level": "error"}}, {"id": "style"}]}},
+  "results": json.loads(sys.argv[2])}]}, open(sys.argv[1], "w"))
+PY
+}
+loc='"locations": [{"physicalLocation": {"artifactLocation": {"uri": "app/db.py"}, "region": {"startLine": 12}}}]'
+sarif "[{\"ruleId\": \"style\", \"level\": \"warning\"}, {\"ruleId\": \"x\", \"kind\": \"pass\", \"level\": \"error\"}]"
+gb
+[ "$(v_ static-analysis)" = pass ] && [ "$(e_ static-analysis "['results_by_level']['warning']")" = 1 ] \
+  && ok "static-analysis: a warning never fails, and a result whose kind is pass has no level" \
+  || bad "warnings pass" "$(e_ static-analysis '')"
+sarif "[{\"ruleId\": \"sql-injection\", \"ruleIndex\": 0, $loc}]"
+gb
+[ "$(v_ static-analysis)" = advisory ] && [ "$(e_ static-analysis "['errors_unresolved']")" = "['sql-injection app/db.py:12']" ] \
+  && ok "static-analysis: an error-level result (level from the rule's default) with no suppression is unresolved" \
+  || bad "unresolved error" "$(e_ static-analysis '')"
+sarif "[{\"ruleId\": \"sql-injection\", \"level\": \"error\", $loc, \"suppressions\": [{\"kind\": \"inSource\", \"justification\": \"\"}]}]"
+gb
+[ "$(v_ static-analysis)" = advisory ] && [ "$(e_ static-analysis "['suppressions_without_justification']")" = 1 ] \
+  && ok "static-analysis: a suppression with no justification is still unresolved, and is counted" \
+  || bad "unjustified suppression" "$(e_ static-analysis '')"
+sarif "[{\"ruleId\": \"sql-injection\", \"level\": \"error\", $loc, \"suppressions\": [{\"kind\": \"inSource\", \"justification\": \"parameterized two lines up\"}]}]"
+gb
+[ "$(v_ static-analysis)" = pass ] && ok "static-analysis: a justified suppression resolves it" || bad "justified suppression" "$(e_ static-analysis '')"
+echo '{"version": "2.0.0", "runs": []}' > "$E/static-analysis.sarif"
+gb
+[ "$(v_ static-analysis)" = error ] && ok "static-analysis: anything but SARIF 2.1.0 is an error" || bad "sarif version" "$(v_ static-analysis)"
+rm "$E/static-analysis.sarif"
+
+# contract-tests: JUnit XML, read at G2 where the cell blocks.
+sed -i 's/"tier": "operational"/"tier": "core"/' "$P/system.json"
+mkdir -p "$E/contract-tests"
+cat > "$E/contract-tests/pact.xml" <<'XML'
+<testsuites><testsuite name="billing-consumer" tests="4" failures="0" errors="0" skipped="1"/>
+<testsuite name="portal-consumer" tests="3" failures="1" errors="0"/></testsuites>
+XML
+gb
+[ "$(v_ contract-tests)" = fail ] && [ "$(e_ contract-tests "['red_suites']")" = "['portal-consumer']" ] \
+  && [ "$(e_ contract-tests "['passed']")" = 5 ] \
+  && ok "contract-tests: a red suite blocks at G2 and is named" \
+  || bad "red contract suite" "$(e_ contract-tests '')"
+echo '{ "exclusions": [ { "check": "contract-tests", "reason": "portal retiring", "expires": "2026-12-31" } ] }' > "$P/ato-gate.json"
+gb
+[ "$(v_ contract-tests)" = waived ] && ok "contract-tests: a live gate exclusion waives it, dated" || bad "contract-tests exclusion" "$(v_ contract-tests)"
+rm "$P/ato-gate.json"
+sed -i 's/failures="1"/failures="0"/' "$E/contract-tests/pact.xml"
+gb
+[ "$(v_ contract-tests)" = pass ] && ok "contract-tests: every suite green passes" || bad "green contracts" "$(e_ contract-tests '')"
+rm -r "$E"
+sed -i 's/"tier": "core"/"tier": "operational"/' "$P/system.json"
+
+# tests-with-source: the changed-file set against a base, in a real git history.
+G="$WORK/gitproj"; mkdir -p "$G"; cp -r "$P/." "$G/"
+gq() { git -C "$G" -c user.name=t -c user.email=t@example.com "$@" >/dev/null; }
+printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa  tools/vendored.py\n' >> "$G/.causeway-lock"
+mkdir -p "$G/src" "$G/tests" "$G/tools"; echo 'x = 1' > "$G/src/app.py"; echo 'y = 1' > "$G/src/old.py"
+echo 'z = 1' > "$G/tools/vendored.py"; echo 'def test(): pass' > "$G/tests/test_app.py"
+gq init -q -b main; gq add -A; gq commit -q -m base
+tw() { "${EVAL[@]}" "$G" --date 2026-11-17 --base main --json > "$WORK/t.json" || true; jq_ "$WORK/t.json" "d['checks']['tests-with-source']$1"; }
+gq checkout -q -b change
+echo 'x = 2' > "$G/src/app.py"; gq commit -qam "source only"
+[ "$(tw "['verdict']")" = advisory ] && [ "$(tw "['evidence']['reason']")" = source-without-tests ] \
+  && ok "tests-with-source: source changed and no test touched is a finding (warn at G0)" \
+  || bad "source without tests" "$(tw "")"
+echo 'def test(): assert True' > "$G/tests/test_app.py"; gq commit -qam "and a test"
+[ "$(tw "['verdict']")" = pass ] && ok "tests-with-source: the whole change is judged, so a test in a later commit counts" || bad "source with tests" "$(tw "")"
+gq checkout -q main; gq checkout -q -b cleanup
+gq rm -q src/old.py; gq mv src/app.py src/application.py; echo 'z = 2' > "$G/tools/vendored.py"
+printf '# notes\n' > "$G/NOTES.md"; gq add -A; gq commit -qm "delete, rename, vendored, docs"
+[ "$(tw "['verdict']")" = not_applicable ] && [ "$(tw "['evidence']['reason']")" = all-excluded ] \
+  && [ "$(tw "['evidence']['excluded']")" = "{'deletions': 1, 'renames_100': 1}" ] \
+  && ok "tests-with-source: a pure deletion, a 100% rename, a vendored file and docs leave nothing to test" \
+  || bad "the two subtractions" "$(tw "")"
+"${EVAL[@]}" "$G" --date 2026-11-17 --json > "$WORK/t.json" || true
+[ "$(jq_ "$WORK/t.json" "d['checks']['tests-with-source']['verdict']")" = unsupported ] \
+  && ok "tests-with-source: with no base to compare against it is unsupported" || bad "no base" "$(jq_ "$WORK/t.json" "d['checks']['tests-with-source']")"
+GITHUB_BASE_REF=no-such-branch "${EVAL[@]}" "$G" --date 2026-11-17 --json > "$WORK/t.json" || true
+[ "$(jq_ "$WORK/t.json" "d['checks']['tests-with-source']['verdict']")" = unsupported ] \
+  && ok "tests-with-source: a GITHUB_BASE_REF this checkout lacks is unsupported, not an error" || bad "missing implicit base" "$(jq_ "$WORK/t.json" "d['checks']['tests-with-source']")"
+"${EVAL[@]}" "$G" --date 2026-11-17 --base no-such-branch --json > "$WORK/t.json" || true
+[ "$(jq_ "$WORK/t.json" "d['checks']['tests-with-source']['verdict']")" = error ] \
+  && ok "tests-with-source: an explicit --base that does not resolve is an error" || bad "missing explicit base" "$(jq_ "$WORK/t.json" "d['checks']['tests-with-source']")"
+gq tag v1.0.0
+[ "$(tw "['evidence']['release_proof']")" = lightweight-tag ] && [ "$(tw "['evidence']['release_state']")" = released ] \
+  && ok "release_state: a lightweight tag (what the GitHub web page makes) is a release" || bad "lightweight tag" "$(tw "['evidence']")"
+gq tag -a v1.0.1 -m "annotated"
+[ "$(tw "['evidence']['release_proof']")" = annotated-tag ] \
+  && ok "release_state: an annotated tag outranks it" || bad "annotated tag" "$(tw "['evidence']")"
 
 rm "$P/system.json"
 "${EVAL[@]}" "$P" --date 2026-11-17 >/dev/null 2>&1 && rc=0 || rc=$?

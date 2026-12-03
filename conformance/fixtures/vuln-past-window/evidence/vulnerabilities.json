@@ -1,0 +1,22 @@
+{
+  "generated": "2026-08-09",
+  "sources": [
+    "osv"
+  ],
+  "matches": [
+    {
+      "component": "pg",
+      "version": "8.13.1",
+      "advisory": "GHSA-0000-0000-0001",
+      "severity": "high",
+      "first_seen": "2026-07-10"
+    },
+    {
+      "component": "express",
+      "version": "4.21.2",
+      "advisory": "GHSA-0000-0000-0002",
+      "severity": "high",
+      "first_seen": "2026-07-09"
+    }
+  ]
+}

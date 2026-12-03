@@ -166,17 +166,17 @@ comes to reference a different item than the one it closed.
 12. **The reference evaluator covers a slice, not the contract.** `tools/evaluate.py`
    (ADR 0063) implemented the five checks the conformance fixtures pin and the three
    closure checks. ADR 0071 added the seven that read only the repository and
-   `ato-gate.json` (`secrets-scan`, `waiver-expiry`, `waiver-horizon-60d`,
-   `as-built-notification`, `adoption-horizon-60d`, `dr-plan-of-record`,
-   `ao-signature-sa510`), with fixtures of their own, and with them the
-   adoption-horizon arithmetic and waiver reading this item first asked for. That
-   is 15 of 29. The other 14 are still reported `unsupported`: five read a report
-   the project's CI produces (`tests-with-source`, `known-vulnerabilities`,
-   `static-analysis`, `sbom-drift`, `contract-tests`), and nine need a catalog, a
-   Tactical Authorization record or an evidence store that does not exist yet. The
-   evaluator also writes no receipt. The item closes when the five CI-report checks
-   land with fixtures and the evaluator writes the §7 receipt; the nine that need
-   outside systems are reported `unsupported` honestly until those systems exist.
+   `ato-gate.json`, with the adoption-horizon arithmetic and waiver reading this item
+   first asked for. ADR 0072 added the five that read a report the project's CI
+   produces (`sbom-drift`, `known-vulnerabilities`, `static-analysis`,
+   `contract-tests`, `tests-with-source`) and the §7 receipt. That is 20 of 29, and
+   every check whose input lives in the repository or its CI. Two things keep the
+   item open. `tests-with-source` has no conformance fixture, because a fixture
+   cannot carry a changeset and `expectations.json` cannot yet say what one should
+   be. And nine checks need a catalog, a Tactical Authorization record or an
+   evidence store that does not exist yet; they are reported `unsupported`, which
+   is the honest answer, until those systems do. The item closes when the schema can
+   express a changeset fixture and the nine have inputs an engine can read.
 13. **A second ADR register cannot be read.** One adopting project keeps 73
    architecture ADRs in a separate concept-documents register, declared on purpose, so the spine, `impact.sh`
    and the evaluator see none of them. The backfill skill (ADR 0064) works around

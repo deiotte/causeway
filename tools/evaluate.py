@@ -2,7 +2,7 @@
 """evaluate.py — Causeway's reference evaluator. A slice of the gate, not all of it.
 
     python3 tools/evaluate.py [project-dir] [--date YYYY-MM-DD] [--json] [--advisory]
-                              [--gate-config PATH]
+                              [--gate-config PATH] [--base REF] [--receipt]
     python3 tools/evaluate.py --coverage [project-dir]
     python3 tools/evaluate.py --conform [--standard DIR]
 
@@ -14,12 +14,30 @@ it implements:
     install-scripts    shortform-closure  oneway-closure  class-scoped-closure
     secrets-scan       waiver-expiry  waiver-horizon-60d  as-built-notification
     adoption-horizon-60d  dr-plan-of-record  ao-signature-sa510
+    sbom-drift         known-vulnerabilities  static-analysis  contract-tests
+    tests-with-source
 
 The first five are the Phase 1 conformance slice; the three closure checks say how
 much of the spine a system has actually closed. The last seven (ADR 0071) read
 nothing but the repository and the optional per-system ato-gate.json (project root,
-or --gate-config PATH). --conform runs every fixture in conformance/expectations.json
-and fails on any difference.
+or --gate-config PATH). The five after them (ADR 0072) read a report the project's
+CI writes before the run, each under evidence/ unless ato-gate.json paths says
+otherwise:
+
+    sbom.json + sbom-baseline.json   CycloneDX or SPDX JSON        sbom-drift
+    vulnerabilities.json             {"generated", "sources", "matches": [{component,
+                                     version, advisory, severity, first_seen?,
+                                     known_exploited?: {list, due}}]}
+                                                                   known-vulnerabilities
+    static-analysis.sarif            SARIF 2.1.0                   static-analysis
+    contract-tests/*.xml             JUnit XML                     contract-tests
+
+tests-with-source diffs HEAD against --base REF (or origin/$GITHUB_BASE_REF on a
+pull request). A report that is not there is unsupported, never a pass.
+--receipt writes the gate-configuration.md §7 receipt to evidence/sbom-runs/, and
+known-vulnerabilities reads earlier receipts for the date a match was first seen.
+--conform runs every fixture in conformance/expectations.json and fails on any
+difference.
 
 The closure checks apply the adoption horizon: a row a later spine revision added,
 still inside its deadline (gate/profiles.json spine_history gives the release
@@ -36,8 +54,8 @@ it cannot execute. Use --advisory in CI during a warn cycle; it prints the same
 report and exits 0.
 
 What this is not: a conforming engine for the whole contract, an evidence store,
-or a receipt signer. It writes no receipt. Build DNA open item 12 records what it
-does not do yet. ADRs 0063 and 0071.
+or a receipt signer. The receipt it writes is unsigned. Build DNA open item 12
+records what it does not do yet. ADRs 0063, 0071 and 0072.
 
 Exit codes are the gate's (gate-configuration.md §8): 0 pass · 1 blocking check
 failed · 2 expired waiver · 4 configuration error or a required check that could
@@ -59,6 +77,8 @@ IMPLEMENTED = (
     "shortform-closure", "oneway-closure", "class-scoped-closure",
     "secrets-scan", "waiver-expiry", "waiver-horizon-60d", "as-built-notification",
     "adoption-horizon-60d", "dr-plan-of-record", "ao-signature-sa510",
+    "sbom-drift", "known-vulnerabilities", "static-analysis", "contract-tests",
+    "tests-with-source",
 )
 SKIP_DIRS = {".git", "node_modules", "target", "vendor", ".venv", "venv",
              "__pycache__", ".causeway", "dist", "build"}
@@ -642,6 +662,402 @@ def check_secrets_scan(ctx):
     return ("fail" if open_ else "pass"), ev
 
 
+# ── Group B: checks that read a report the project's CI produces (ADR 0072).
+#    Each report sits under the evidence directory (default evidence/, or
+#    ato-gate.json paths.evidence) at a default name, or wherever
+#    ato-gate.json paths.<key> says. A report that is not there is
+#    `unsupported`, never a pass: an engine that cannot read it found nothing. ──
+
+REPORT_DEFAULTS = {
+    "sbom": "sbom.json",
+    "sbom_baseline": "sbom-baseline.json",
+    "vuln_report": "vulnerabilities.json",
+    "sast_report": "static-analysis.sarif",
+    "contract_results": "contract-tests",
+}
+
+
+def evidence_dir(ctx) -> Path:
+    rel = (ctx["gate"].get("paths") or {}).get("evidence", "evidence")
+    return ctx["project"] / str(rel)
+
+
+def report_path(ctx, key: str) -> Path:
+    paths = ctx["gate"].get("paths") or {}
+    if paths.get(key):
+        return ctx["project"] / str(paths[key])
+    return evidence_dir(ctx) / REPORT_DEFAULTS[key]
+
+
+def rel(ctx, p: Path) -> str:
+    try:
+        return p.relative_to(ctx["project"]).as_posix()
+    except ValueError:
+        return str(p)
+
+
+def load_report(ctx, key: str):
+    """(data, path) for a JSON report; data is None when it is absent. A report
+    that is present and unreadable raises ValueError, which the check turns into
+    `error` — something was there, and the check could not read it."""
+    p = report_path(ctx, key)
+    if not p.is_file():
+        return None, p
+    try:
+        return json.loads(p.read_text(encoding="utf-8")), p
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        raise ValueError(f"{rel(ctx, p)} is not JSON: {e}")
+
+
+def live_exclusion(ctx, cid: str):
+    """The ato-gate.json exclusion covering this check and still inside its
+    expiry, or None. Only checks whose waiver_form is gate-exclusion read it."""
+    for e in ctx["gate"].get("exclusions") or []:
+        if isinstance(e, dict) and e.get("check") == cid:
+            exp = as_date(e.get("expires", ""))
+            if exp and exp >= ctx["today"]:
+                return e
+    return None
+
+
+def excluded(ctx, cid, outcome, ev):
+    if outcome == "fail":
+        e = live_exclusion(ctx, cid)
+        if e:
+            ev["excluded_until"] = str(e.get("expires"))
+            ev["exclusion_reason"] = str(e.get("reason") or "")
+            return "waived", ev
+    return outcome, ev
+
+
+# sbom-drift ------------------------------------------------------------------
+
+def sbom_inventory(doc) -> tuple[str, str, dict]:
+    """(format, spec_version, {component key: sorted versions}). The key is the
+    purl without its version where there is one, else group/name: what stays the
+    same when the version moves. The build's own root component is not counted —
+    its version moves every release and is not a dependency change."""
+    inv: dict[str, set] = {}
+
+    def add(key, version):
+        if key:
+            inv.setdefault(key, set()).add(str(version or ""))
+
+    def purl_key(purl):
+        return str(purl).split("?", 1)[0].split("#", 1)[0].rsplit("@", 1)[0] if purl else None
+
+    if not isinstance(doc, dict):
+        raise ValueError("the SBOM is not a JSON object")
+    if doc.get("bomFormat") == "CycloneDX":
+        def walk_c(comps):
+            for c in comps or []:
+                if isinstance(c, dict):
+                    key = purl_key(c.get("purl")) or "/".join(
+                        x for x in (c.get("group"), c.get("name")) if x)
+                    add(key, c.get("version"))
+                    walk_c(c.get("components"))
+        walk_c(doc.get("components"))
+        return "CycloneDX", str(doc.get("specVersion") or ""), {k: sorted(v) for k, v in inv.items()}
+    if str(doc.get("spdxVersion", "")).startswith("SPDX-"):
+        roots = set(doc.get("documentDescribes") or [])
+        for r in doc.get("relationships") or []:
+            if isinstance(r, dict) and r.get("relationshipType") == "DESCRIBES":
+                roots.add(r.get("relatedSpdxElement"))
+        for p in doc.get("packages") or []:
+            if not isinstance(p, dict) or p.get("SPDXID") in roots:
+                continue
+            purl = next((x.get("referenceLocator") for x in p.get("externalRefs") or []
+                         if isinstance(x, dict) and x.get("referenceType") == "purl"), None)
+            add(purl_key(purl) or p.get("name"), p.get("versionInfo"))
+        return "SPDX", str(doc["spdxVersion"]).removeprefix("SPDX-"), {k: sorted(v) for k, v in inv.items()}
+    raise ValueError("neither CycloneDX (bomFormat) nor SPDX (spdxVersion) JSON")
+
+
+def check_sbom_drift(ctx):
+    try:
+        sbom, sp = load_report(ctx, "sbom")
+        base, bp = load_report(ctx, "sbom_baseline")
+        if sbom is None or base is None:
+            missing = [rel(ctx, p) for d, p in ((sbom, sp), (base, bp)) if d is None]
+            return "unsupported", {"reason": f"no {' or '.join(missing)}: write the build's SBOM, "
+                                             "and commit the approved baseline, where ato-gate.json paths say"}
+        fmt, ver, now = sbom_inventory(sbom)
+        _, _, was = sbom_inventory(base)
+    except ValueError as e:
+        return "error", {"reason": str(e)}
+    added = sorted(f"{k}@{','.join(now[k])}" for k in now if k not in was)
+    removed = sorted(f"{k}@{','.join(was[k])}" for k in was if k not in now)
+    changed = sorted(f"{k}: {','.join(was[k])} -> {','.join(now[k])}"
+                     for k in now if k in was and now[k] != was[k])
+    ev = {"sbom_format": fmt, "spec_version": ver, "component_count": len(now),
+          "drift_added": added, "drift_removed": removed, "drift_changed": changed,
+          "sbom": rel(ctx, sp), "baseline": rel(ctx, bp)}
+    return ("fail" if added or removed or changed else "pass"), ev
+
+
+# known-vulnerabilities -------------------------------------------------------
+
+SEVERITY = {"critical": "critical", "high": "high", "moderate": "moderate", "medium": "moderate",
+            "low": "low", "negligible": "low", "info": "low", "informational": "low"}
+
+
+def prior_first_seen(ctx) -> dict:
+    """The first-seen date of every match an earlier receipt recorded. The scanner
+    does not remember when it first matched; the engine does, from its receipts
+    (gate-configuration.md §4, known-vulnerabilities)."""
+    seen: dict[str, date] = {}
+    runs = evidence_dir(ctx) / "sbom-runs"
+    if not runs.is_dir():
+        return seen
+    for f in sorted(runs.glob("*.json")):
+        try:
+            r = json.loads(f.read_text(encoding="utf-8"))
+            matches = r["checks"]["known-vulnerabilities"]["evidence"].get("matches_seen") or []
+        except (OSError, ValueError, KeyError, TypeError, AttributeError):
+            continue
+        for m in matches:
+            d = as_date((m or {}).get("first_seen", "")) if isinstance(m, dict) else None
+            if d and m.get("key") and (m["key"] not in seen or d < seen[m["key"]]):
+                seen[m["key"]] = d
+    return seen
+
+
+def check_known_vulnerabilities(ctx):
+    try:
+        rep, rp = load_report(ctx, "vuln_report")
+    except ValueError as e:
+        return "error", {"reason": str(e)}
+    if rep is None:
+        return "unsupported", {"reason": f"no {rel(ctx, rp)}: a missing report has not found zero "
+                                         "vulnerabilities"}
+    if not isinstance(rep, dict) or not isinstance(rep.get("matches"), list):
+        return "error", {"reason": f"{rel(ctx, rp)} needs a \"matches\" list (ADR 0072 gives the shape)"}
+    spec = ctx["std"]["checks"]["known-vulnerabilities"]["thresholds"]["window_days"]
+    windows, ignored = dict(spec), []
+    for sev, days in (ctx["gate"].get("vulnerability_windows") or {}).items():
+        if sev in windows and isinstance(days, int) and not isinstance(days, bool) and days > 0:
+            if days <= windows[sev]:
+                windows[sev] = days
+            else:
+                ignored.append(f"{sev} {days}d is longer than {windows[sev]}d; lengthening is a waiver ADR")
+    history, today = prior_first_seen(ctx), ctx["today"]
+    by_sev = {s: 0 for s in windows}
+    past, kev, seen, ages, unrated = [], [], [], [], []
+    for m in rep["matches"]:
+        if not isinstance(m, dict):
+            return "error", {"reason": f"{rel(ctx, rp)}: a match is not an object"}
+        comp = f"{m.get('component', '?')}@{m.get('version', '?')}"
+        adv = str(m.get("advisory") or "?")
+        key = f"{comp} {adv}"
+        raw = str(m.get("severity") or "").strip().lower()
+        sev = SEVERITY.get(raw)
+        if sev is None:
+            sev = "critical"              # an unrated match gets the shortest window
+            unrated.append(key)
+        by_sev[sev] += 1
+        first = as_date(m.get("first_seen", "")) or history.get(key) or today
+        first = min(first, history.get(key, first))
+        seen.append({"key": key, "first_seen": first.isoformat()})
+        deadline = first.fromordinal(first.toordinal() + windows[sev])
+        ke = m.get("known_exploited")
+        if isinstance(ke, dict):
+            due = as_date(ke.get("due", ""))
+            kev.append(key)
+            if due and due < deadline:
+                deadline = due
+        age = (today - first).days
+        ages.append(age)
+        if today > deadline:
+            past.append(f"{key} ({sev}, open {age}d, due {deadline.isoformat()})")
+    ev = {"advisory_sources": rep.get("sources") or [], "report_generated": rep.get("generated"),
+          "findings_by_severity": by_sev, "past_window": past, "known_exploited": kev,
+          "oldest_open_days": max(ages) if ages else 0, "windows_applied": windows,
+          "matches_seen": seen, "report": rel(ctx, rp)}
+    if ignored:
+        ev["windows_not_lengthened"] = ignored
+    if unrated:
+        ev["unrated_as_critical"] = unrated
+    return ("fail" if past else "pass"), ev
+
+
+# static-analysis -------------------------------------------------------------
+
+def check_static_analysis(ctx):
+    p = report_path(ctx, "sast_report")
+    if not p.is_file():
+        return "unsupported", {"reason": f"no {rel(ctx, p)} (SARIF 2.1.0 from the system's analyzer)"}
+    try:
+        doc = json.loads(p.read_text(encoding="utf-8"))
+    except (UnicodeDecodeError, json.JSONDecodeError) as e:
+        return "error", {"reason": f"{rel(ctx, p)} is not JSON: {e}"}
+    if not isinstance(doc, dict) or doc.get("version") != "2.1.0" or not isinstance(doc.get("runs"), list):
+        return "error", {"reason": f"{rel(ctx, p)} is not SARIF 2.1.0"}
+    analyzers, rules_run = [], 0
+    levels = {"error": 0, "warning": 0, "note": 0, "none": 0}
+    unresolved, n_sup, n_unjust = [], 0, 0
+    for run in doc["runs"]:
+        driver = ((run or {}).get("tool") or {}).get("driver") or {}
+        analyzers.append(str(driver.get("name") or "?"))
+        rules = driver.get("rules") or []
+        rules_run += len(rules)
+        defaults = {}
+        for i, r in enumerate(rules):
+            lvl = ((r or {}).get("defaultConfiguration") or {}).get("level")
+            defaults[i] = defaults[r.get("id")] = lvl
+        for res in run.get("results") or []:
+            if not isinstance(res, dict):
+                continue
+            if res.get("kind", "fail") != "fail":
+                level = "none"           # pass, notApplicable, review... carry no level
+            else:
+                level = (res.get("level") or defaults.get(res.get("ruleIndex"))
+                         or defaults.get(res.get("ruleId")) or "warning")
+            levels[level] = levels.get(level, 0) + 1
+            sups = [s for s in res.get("suppressions") or []
+                    if isinstance(s, dict) and s.get("status", "accepted") == "accepted"]
+            n_sup += len(sups)
+            n_unjust += sum(1 for s in sups if not str(s.get("justification") or "").strip())
+            justified = any(str(s.get("justification") or "").strip() for s in sups)
+            if level == "error" and not justified:
+                loc = ((res.get("locations") or [{}])[0] or {}).get("physicalLocation") or {}
+                where = (loc.get("artifactLocation") or {}).get("uri", "?")
+                line = (loc.get("region") or {}).get("startLine")
+                unresolved.append(f"{res.get('ruleId', '?')} {where}{':' + str(line) if line else ''}")
+    ev = {"analyzers": analyzers, "rules_run": rules_run, "results_by_level": levels,
+          "errors_unresolved": unresolved, "suppressions": n_sup,
+          "suppressions_without_justification": n_unjust, "report": rel(ctx, p)}
+    return ("fail" if unresolved else "pass"), ev
+
+
+# contract-tests --------------------------------------------------------------
+
+def check_contract_tests(ctx):
+    import xml.etree.ElementTree as ET
+    p = report_path(ctx, "contract_results")
+    files = sorted(p.glob("*.xml")) if p.is_dir() else ([p] if p.is_file() else [])
+    if not files:
+        return excluded(ctx, "contract-tests", "unsupported",
+                        {"reason": f"no JUnit XML at {rel(ctx, p)}: the contract suite's results"})
+    suites, red, passed, failed = [], [], 0, 0
+    for f in files:
+        try:
+            root = ET.parse(f).getroot()
+        except ET.ParseError as e:
+            return "error", {"reason": f"{rel(ctx, f)} is not XML: {e}"}
+        for s in ([root] if root.tag == "testsuite" else root.iter("testsuite")):
+            n = lambda k: int(float(s.get(k) or 0))
+            tests, bad, skip = n("tests"), n("failures") + n("errors"), n("skipped")
+            name = s.get("name") or f.stem
+            suites.append(name)
+            passed += max(tests - bad - skip, 0)
+            failed += bad
+            if bad:
+                red.append(name)
+    ev = {"suites": len(suites), "passed": passed, "failed": failed, "consumers": suites,
+          "red_suites": red}
+    return excluded(ctx, "contract-tests", "fail" if red else "pass", ev)
+
+
+# tests-with-source -----------------------------------------------------------
+
+SOURCE_EXT = {".py", ".js", ".jsx", ".ts", ".tsx", ".mjs", ".cjs", ".go", ".rs", ".java", ".kt",
+              ".kts", ".scala", ".cs", ".fs", ".vb", ".rb", ".php", ".c", ".cc", ".cpp", ".cxx",
+              ".h", ".hpp", ".m", ".mm", ".swift", ".dart", ".ex", ".exs", ".erl", ".clj",
+              ".lua", ".pl", ".sh", ".bash", ".ps1", ".sql", ".vue", ".svelte"}
+TEST_PATH = re.compile(
+    r"(^|/)(tests?|__tests__|spec|specs|testing)/"
+    r"|(^|/)test_[^/]+$|_test\.[a-z]+$|\.(test|spec)\.[a-z]+$|(Test|Tests|Spec)\.[a-z]+$")
+VENDORED_DIRS = ("vendor/", "node_modules/", "third_party/", "third-party/", ".causeway/")
+GENERATED = ("*_pb2.py", "*_pb2_grpc.py", "*.pb.go", "*.generated.*", "*.g.dart", "generated/*",
+             "*/generated/*", "gen/*")
+
+
+def git_out(project: Path, *args: str) -> str | None:
+    import subprocess
+    try:
+        r = subprocess.run(["git", "-C", str(project), *args], capture_output=True, timeout=120)
+    except (OSError, subprocess.SubprocessError):
+        return None
+    return r.stdout.decode("utf-8", "surrogateescape") if r.returncode == 0 else None
+
+
+def release_state(ctx) -> tuple[str, str]:
+    """gate-configuration.md §4: the first release evidence found, ranked. This
+    file reads tags; it does not verify a signed statement, so a project whose
+    only evidence is one reads pre_release here and the receipt says how."""
+    pattern = ((ctx["gate"].get("spine") or {}).get("release_tag_pattern")
+               or "^v?[0-9]+\\.[0-9]+\\.[0-9]+")
+    out = git_out(ctx["project"], "for-each-ref", "refs/tags", "--format=%(refname:short) %(objecttype)")
+    if out is None:
+        return "pre_release", "none"
+    kinds = [k for name, _, k in (l.partition(" ") for l in out.splitlines()) if re.search(pattern, name)]
+    if "tag" in kinds:
+        return "released", "annotated-tag"
+    if kinds:
+        return "released", "lightweight-tag"
+    return "pre_release", "none"
+
+
+def check_tests_with_source(ctx):
+    import fnmatch
+    base = ctx.get("base")
+    if not base:
+        return excluded(ctx, "tests-with-source", "unsupported", {
+            "reason": "no base to compare against: pass --base REF (CI on a pull request sets "
+                      "GITHUB_BASE_REF, which is read when --base is absent)"})
+    if ctx.get("base_implicit") and git_out(ctx["project"], "rev-parse", "--verify", "--quiet",
+                                            f"{base}^{{commit}}") is None:
+        return excluded(ctx, "tests-with-source", "unsupported", {
+            "reason": f"GITHUB_BASE_REF names {base}, which this checkout does not have: "
+                      "fetch the base branch (actions/checkout fetch-depth: 0) or pass --base REF"})
+    out = git_out(ctx["project"], "diff", "--relative", "--name-status", "-M", f"{base}...HEAD")
+    if out is None:
+        return "error", {"reason": f"git could not diff {base}...HEAD here"}
+    lock = ctx["project"] / ".causeway-lock"
+    vendored = set()
+    if lock.is_file():
+        vendored = {m.group(1) for m in re.finditer(r"^[0-9a-f]{64}  (.+)$",
+                                                     lock.read_text(encoding="utf-8"), re.M)}
+    generated = list(GENERATED) + [str(g) for g in (ctx["gate"].get("paths") or {}).get("generated") or []]
+
+    def neither(path):
+        return (path in vendored or path.startswith(VENDORED_DIRS)
+                or any(fnmatch.fnmatch(path, g) for g in generated))
+
+    source, tests, deletions, renames = [], [], 0, 0
+    for line in out.splitlines():
+        parts = line.split("\t")
+        status, path = parts[0], parts[-1]
+        if neither(path):
+            continue
+        is_test = bool(TEST_PATH.search(path))
+        is_src = not is_test and Path(path).suffix.lower() in SOURCE_EXT
+        if is_test:
+            if not status.startswith("D"):
+                tests.append(path)
+            continue
+        if not is_src:
+            continue
+        if status.startswith("D"):
+            deletions += 1
+        elif status == "R100":
+            renames += 1
+        else:
+            source.append(path)
+    rs, proof = release_state(ctx)
+    ev = {"base": base, "source_effective": len(source), "source_files": source,
+          "test_files": tests, "excluded": {"deletions": deletions, "renames_100": renames},
+          "release_state": rs, "release_proof": proof}
+    if not source:
+        ev.update(verdict="na", reason="all-excluded" if deletions or renames else "no-source")
+        return "not_applicable", ev
+    if tests:
+        ev.update(verdict="pass", reason="tests-changed")
+        return "pass", ev
+    ev.update(verdict="finding", reason="source-without-tests")
+    return excluded(ctx, "tests-with-source", "fail", ev)
+
+
 CHECKS = {
     "standard-currency": check_standard_currency,
     "named-approvers": check_named_approvers,
@@ -659,6 +1075,11 @@ CHECKS = {
     "adoption-horizon-60d": check_adoption_horizon,
     "dr-plan-of-record": check_dr_plan_of_record,
     "ao-signature-sa510": check_ao_signature,
+    "sbom-drift": check_sbom_drift,
+    "known-vulnerabilities": check_known_vulnerabilities,
+    "static-analysis": check_static_analysis,
+    "contract-tests": check_contract_tests,
+    "tests-with-source": check_tests_with_source,
 }
 
 
@@ -676,7 +1097,8 @@ def verdict(outcome: str, cell: str) -> tuple[str, bool]:
     return outcome, False
 
 
-def evaluate(project: Path, std: dict, today: date, scope=None, gate_config: Path | None = None) -> dict:
+def evaluate(project: Path, std: dict, today: date, scope=None, gate_config: Path | None = None,
+             base: str | None = None, base_implicit: bool = False) -> dict:
     report = {"project": str(project), "evaluated_at": today.isoformat(),
               "engine": "causeway-reference-evaluator", "partial": True, "checks": {}}
     codes = []
@@ -689,7 +1111,8 @@ def evaluate(project: Path, std: dict, today: date, scope=None, gate_config: Pat
         return report
     adrs, unreadable = read_adrs(project)
     ctx = {"project": project, "std": std, "today": today, "system": system,
-           "klass": klass, "adrs": adrs, "unreadable": unreadable, "gate": gate}
+           "klass": klass, "adrs": adrs, "unreadable": unreadable, "gate": gate, "base": base,
+           "base_implicit": base_implicit}
     report.update(tier=tier, criticality_class=klass, profile=profile)
     for cid in (scope or std["order"]):
         cell = std["cells"].get(cid, {}).get(profile, "skip")
@@ -717,6 +1140,9 @@ def evaluate(project: Path, std: dict, today: date, scope=None, gate_config: Pat
             codes.append(4 if v == "unsupported" else 1 if v == "error" else spec.get("exit_code", 1))
         if v == "fail" and ev.get("expired_waivers"):
             codes.append(2)
+    report["release_state"], report["release_proof"] = release_state(ctx)
+    report["spine_version"] = std["spine_version"]
+    report["spine_closed_against"] = (system.get("spine") or {}).get("closed_against")
     report["exit_code"] = next((c for c in (4, 3, 2, 1) if c in codes), 0)
     return report
 
@@ -752,7 +1178,8 @@ def human(report: dict, std: dict) -> str:
         for k in ("missing_rows", "manifests_without_lock", "floating_ranges",
                   "unverified_bootstrap_sites", "config_violations", "invocation_violations",
                   "rule_ids", "expired_ids", "expiring_ids", "missing_notification_adrs",
-                  "rows_in_adoption"):
+                  "rows_in_adoption", "drift_added", "drift_removed", "drift_changed",
+                  "past_window", "errors_unresolved", "red_suites"):
             if ev.get(k):
                 note += f"  {k}: {', '.join(ev[k])}"
         if "standard_age_days" in ev:
@@ -767,9 +1194,80 @@ def human(report: dict, std: dict) -> str:
         uns = [c for c in rest if report["checks"][c]["verdict"] == "unsupported"]
         lines += ["", f"  Not implemented here: {len(uns)} reported unsupported, "
                       f"{len(rest) - len(uns)} not run at {report['profile']}."]
-    lines += ["", "  This is a partial evaluation. Unsupported is not pass. ADRs 0063 and 0071.",
+    lines += ["", "  This is a partial evaluation. Unsupported is not pass. ADRs 0063, 0071, 0072.",
               f"  exit {report['exit_code']}"]
     return "\n".join(lines)
+
+
+ENGINE_INPUT_CLASSES = ("system-record", "gate-config", "repo-lock", "repo-decisions", "repo-tree",
+                        "repo-manifests", "repo-changeset", "repo-git", "sbom", "baseline",
+                        "vuln-report", "sast-report", "ci-results")
+
+
+def receipt(report: dict, std: dict, std_root: Path, project: Path) -> dict:
+    """The §7 receipt, with the §11 fields that make it replayable: the bundle
+    digest evaluated against, the engine's name and version, the input classes it
+    can supply, and each implemented check's engine_contract. ADR 0072."""
+    checks = report["checks"]
+    ev = lambda cid: (checks.get(cid) or {}).get("evidence") or {}
+    verdict_of = lambda cid: (checks.get(cid) or {}).get("verdict")
+    cs = ev("class-scoped-closure")
+    lock = project / ".causeway-lock"
+    fields = {}
+    if lock.is_file():
+        fields = dict(l.split("=", 1) for l in lock.read_text(encoding="utf-8").splitlines()
+                      if "=" in l and not re.match(r"^[0-9a-f]{64}  ", l))
+    manifest = std_root / "bundle" / "manifest.json"
+    digest = fields.get("digest")
+    if manifest.is_file():
+        digest = json.loads(manifest.read_text(encoding="utf-8")).get("digest") or digest
+    tws = ev("tests-with-source")
+    version_file = std_root / "VERSION"
+    return {
+        "engine": {"name": report["engine"],
+                   "version": version_file.read_text().strip() if version_file.is_file() else None},
+        "bundle_digest": digest,
+        "pinned_version": fields.get("version"),
+        "evaluated_at": report["evaluated_at"],
+        "exit_code": report["exit_code"],
+        "partial": True,
+        "input_classes": list(ENGINE_INPUT_CLASSES),
+        "engine_contract": {c: std["checks"][c].get("engine_contract") for c in CHECKS},
+        "causeway": {
+            "tier": report["tier"],
+            "criticality_class": report["criticality_class"],
+            "gate_profile": report["profile"],
+            "release_state": report.get("release_state"),
+            "release_proof": report.get("release_proof"),
+            "spine_version": report.get("spine_version"),
+            "spine_closed_against": report.get("spine_closed_against"),
+            "rows_in_scope": cs.get("rows_in_scope"),
+            "rows_closed": cs.get("rows_closed"),
+            "rows_waived": len(cs.get("rows_waived") or []),
+            "rows_in_adoption": len(cs.get("rows_in_adoption") or []),
+            "adoption_expiring_60d": ev("adoption-horizon-60d").get("adoption_expiring_60d"),
+            "waivers_expiring_60d": ev("waiver-horizon-60d").get("waivers_expiring_60d"),
+            "named_approvers_present": verdict_of("named-approvers") == "pass",
+            "standard_age_days": ev("standard-currency").get("standard_age_days"),
+            "ta_renewal_count": None,
+            "promote_or_sunset": verdict_of("promote-or-sunset"),
+            "tests_with_source": {k: tws.get(k) for k in ("verdict", "reason", "source_effective", "excluded")},
+        },
+        "checks": checks,
+    }
+
+
+def write_receipt(rec: dict, project: Path, gate: dict) -> Path:
+    from datetime import datetime, timezone
+    out = project / str((gate.get("paths") or {}).get("evidence", "evidence")) / "sbom-runs"
+    out.mkdir(parents=True, exist_ok=True)
+    stamp = f"{rec['evaluated_at']}T{datetime.now(timezone.utc).strftime('%H%M%S')}Z"
+    p, n = out / f"{stamp}.json", 1
+    while p.exists():
+        n += 1
+        p = out / f"{stamp}-{n}.json"
+    p.write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
+    return p
 
 
 def conform(std_root: Path) -> int:
@@ -812,9 +1310,9 @@ def main(argv: list[str]) -> int:
     args, opts = [], {}
     it = iter(argv)
     for a in it:
-        if a in ("--json", "--advisory", "--coverage", "--conform"):
+        if a in ("--json", "--advisory", "--coverage", "--conform", "--receipt"):
             opts[a] = True
-        elif a in ("--date", "--standard", "--gate-config"):
+        elif a in ("--date", "--standard", "--gate-config", "--base"):
             opts[a] = next(it, None)
         elif a in ("-h", "--help"):
             print(__doc__)
@@ -835,7 +1333,14 @@ def main(argv: list[str]) -> int:
         return 4
     today = date.fromisoformat(opts["--date"]) if opts.get("--date") else date.today()
     gc = Path(opts["--gate-config"]).resolve() if opts.get("--gate-config") else None
-    report = evaluate(project, std, today, gate_config=gc)
+    base = opts.get("--base") or (f"origin/{os.environ['GITHUB_BASE_REF']}"
+                                  if os.environ.get("GITHUB_BASE_REF") else None)
+    report = evaluate(project, std, today, gate_config=gc, base=base,
+                      base_implicit=bool(base) and not opts.get("--base"))
+    if opts.get("--receipt") and "error" not in report:
+        written = write_receipt(receipt(report, std, std_root, project), project,
+                                read_gate_config(project, gc))
+        print(f"receipt: {written}", file=sys.stderr)
     if opts.get("--json"):
         print(json.dumps(report, indent=2))
     elif opts.get("--coverage"):
