@@ -8,6 +8,7 @@
     python3 tools/baseline.py sign ID --key PRIVATE_KEY
     python3 tools/baseline.py verify FILE ... [--repo DIR] [--json]
     python3 tools/baseline.py check [--repo DIR] [--base REF] [--json]
+    python3 tools/baseline.py reproduce [--repo DIR] [--json]
 
 Answers the question a copy of a model cannot answer about itself: is this a
 published version, and is it still the latest? A baseline is a manifest of
@@ -28,11 +29,19 @@ Layout, all under the project root:
 Offline, stdlib only, and SSH signing for the reason the standard's own releases
 use it (ADR 0019): `ssh-keygen -Y verify` needs one file of keys and no network.
 
+`reproduce` rebuilds every derived output `governed.json` declares — an export,
+a report, a document generated from the model — with the command it names, and
+compares the result with the committed bytes. A derived file nobody can rebuild
+is a claim, not an output. It runs commands the repository declares, so run it
+where you would run the repository's own build. ADR 0077.
+
 Exit codes. verify: 0 every copy is CURRENT and its baseline's signature
 verified · 5 the answer stands but no signature could be checked · 6 a copy is
 SUPERSEDED · 7 a copy is NOT A VERSION OF RECORD · 8 the register or a signature
 does not verify. Precedence 8 > 7 > 6 > 5 > 0. check: 0 · 5 · 8 the same way.
-cut and sign: 0, or 1 with the reason. 2 is a usage error everywhere.
+reproduce: 0 every derived output rebuilt byte for byte · 8 one differs or its
+command failed. cut and sign: 0, or 1 with the reason. 2 is a usage error
+everywhere.
 """
 from __future__ import annotations
 
@@ -220,6 +229,111 @@ def load_baselines(root: Path) -> dict:
             if p.name != "governed.json" and p.stem not in listed:
                 out["notes"].append(f"baselines/{p.name} is not in PUBLISHED: a draft, not a version of record")
     return out
+
+
+MADE_BY_KINDS = ("person", "tool", "ai")
+
+
+def provenance_problems(made_by, entries: list[dict]) -> list[str]:
+    """What a change record's `made_by` block fails to say. ADR 0077.
+
+    Every record says what kind of hand made the edit. A tool names itself. An AI
+    session names the agent, the model version, the task it was given and the
+    published baseline it started from — enough that someone could run the same
+    task from the same bytes and compare. `started_from` must be a published
+    baseline, and the latest one: an edit that began from a superseded copy is
+    the very failure a version of record exists to catch.
+    """
+    if not isinstance(made_by, dict) or str(made_by.get("kind") or "").strip() not in MADE_BY_KINDS:
+        return ["made_by.kind is not one of person, tool, ai"]
+    kind = str(made_by["kind"]).strip()
+    need = {"person": [], "tool": ["agent"], "ai": ["agent", "model", "task", "started_from"]}[kind]
+    out = [f"made_by.{k} is empty for a {kind} edit" for k in need
+           if not str(made_by.get(k) or "").strip()]
+    start = str(made_by.get("started_from") or "").strip().strip("\"'")
+    if start:
+        ids = [e["id"] for e in entries]
+        if start.lower() == "none":
+            if ids:
+                out.append(f"made_by.started_from says none, but {ids[-1]} is published")
+        elif start not in ids:
+            out.append(f"made_by.started_from {start} is not a published baseline")
+        elif start != ids[-1]:
+            out.append(f"made_by.started_from {start} is superseded by {ids[-1]}: "
+                       f"re-check the edit against {ids[-1]}")
+    return out
+
+
+def derived_outputs(gov: dict) -> list[dict]:
+    """governed.json `derived`: [{"output", "command": [argv], "inputs": [...]}]."""
+    out = []
+    for i, d in enumerate(gov.get("derived") or []):
+        if not isinstance(d, dict):
+            raise ValueError(f"derived[{i}] is not an object")
+        o, cmd = d.get("output"), d.get("command")
+        if not isinstance(o, str) or not o or o.startswith("/") or ".." in Path(o).parts:
+            raise ValueError(f"derived[{i}].output must be a path inside the repository")
+        if not (isinstance(cmd, list) and cmd and all(isinstance(c, str) and c for c in cmd)):
+            raise ValueError(f"derived[{i}].command must be a list of arguments, not a shell string")
+        out.append({"output": o, "command": cmd,
+                    "inputs": [x for x in d.get("inputs") or [] if isinstance(x, str)]})
+    return out
+
+
+def reproduce(root: Path, timeout: int = 600) -> list[dict]:
+    """Rebuild each derived output and compare it with the committed bytes.
+
+    The committed file is put back afterwards whatever happened, so a run never
+    leaves the tree changed.
+    """
+    gov = read_governed(root)
+    if gov is None:
+        raise ValueError("no baselines/governed.json")
+    results = []
+    for d in derived_outputs(gov):
+        path = root / d["output"]
+        r = {"output": d["output"], "command": d["command"], "inputs": d["inputs"]}
+        if not path.is_file():
+            results.append({**r, "result": "missing", "detail": "no committed output to compare"})
+            continue
+        before = path.read_bytes()
+        try:
+            run = subprocess.run(d["command"], cwd=root, capture_output=True, text=True,
+                                 timeout=timeout)
+            if run.returncode != 0:
+                tail = (run.stderr or run.stdout).strip().splitlines()[-1:] or [""]
+                r.update(result="command-failed", detail=f"exit {run.returncode}: {tail[0]}")
+            elif not path.is_file():
+                r.update(result="command-failed", detail="the command did not write the output")
+            else:
+                after = path.read_bytes()
+                same = after == before
+                r.update(result="reproduced" if same else "differs",
+                         committed=hashlib.sha256(before).hexdigest(),
+                         rebuilt=hashlib.sha256(after).hexdigest())
+        except (OSError, subprocess.TimeoutExpired) as e:
+            r.update(result="command-failed", detail=str(e))
+        finally:
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_bytes(before)
+        results.append(r)
+    return results
+
+
+def cmd_reproduce(root: Path, args: dict) -> int:
+    results = reproduce(root)
+    code = 8 if any(r["result"] != "reproduced" for r in results) else 0
+    if args.get("json"):
+        print(json.dumps({"derived": results, "exit_code": code}, indent=2))
+        return code
+    if not results:
+        print("governed.json declares no derived outputs")
+        return 0
+    for r in results:
+        print(f"  {r['result']:<15} {r['output']}" + (f"  ({r['detail']})" if r.get("detail") else ""))
+    print("  every derived output rebuilds byte for byte" if code == 0 else
+          "  a derived output does not rebuild from what is committed")
+    return code
 
 
 def manifest_problems(m, entry) -> list[str]:
@@ -486,8 +600,11 @@ def parse(argv: list[str]) -> tuple[str, dict]:
         args["id"], args["files"] = positional[0], positional[1:]
     elif cmd in ("verify", "check"):
         args["files"] = positional
+    elif cmd == "reproduce":
+        if positional:
+            raise Usage("reproduce takes no files: governed.json names the derived outputs")
     else:
-        raise Usage(f"unknown command {cmd}: cut, sign, verify or check")
+        raise Usage(f"unknown command {cmd}: cut, sign, verify, check or reproduce")
     return cmd, args
 
 
@@ -499,7 +616,8 @@ def main(argv: list[str]) -> int:
             # Copies are named relative to where the person stands, not the repo.
             args["files"] = [str(Path(f).resolve()) if not Path(f).is_absolute() else f
                              for f in args["files"]]
-        return {"cut": cmd_cut, "sign": cmd_sign, "verify": cmd_verify, "check": cmd_check}[cmd](root, args)
+        return {"cut": cmd_cut, "sign": cmd_sign, "verify": cmd_verify, "check": cmd_check,
+                "reproduce": cmd_reproduce}[cmd](root, args)
     except Usage as e:
         print(e, file=sys.stderr)
         return 2

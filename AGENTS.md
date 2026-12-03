@@ -215,5 +215,5 @@ otherwise (ADR 0063).
 | Writing or revising an ADR | `causeway-adr-author` agent; `skills/decision-spine/reference/writing-an-adr.md` |
 | Whether the decision record ties | `python3 tools/check-register.py` |
 | A security review of a change, against the project's `TH-` rows | `causeway-security-reviewer` agent |
-| Topic rules (security, secrets, tests, dependencies, inference, agents) | `rules/` |
+| Topic rules (security, secrets, tests, dependencies, inference, agents, models) | `rules/` |
 | Build DNA's own open items | `docs/build-dna/open-items.md` |

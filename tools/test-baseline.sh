@@ -146,6 +146,46 @@ run check
 expect 0 "a manifest not in PUBLISHED is a draft, noted and not failed" "draft"
 rm "$P/baselines/DRAFT.json"
 
+# reproduce: a derived output rebuilds byte for byte from what is committed (ADR 0077).
+run reproduce
+expect 0 "with no derived outputs declared, reproduce has nothing to do" "no derived outputs"
+mkdir -p "$P/scripts" "$P/exports"
+cat > "$P/scripts/export.py" <<'PY'
+import sys
+from pathlib import Path
+src = Path("models/tank.sysml").read_bytes()
+Path("exports/tank.txt").write_bytes(b"EXPORT\n" + src + (sys.argv[1].encode() if len(sys.argv) > 1 else b""))
+PY
+(cd "$P" && python3 scripts/export.py)
+cp "$P/baselines/governed.json" "$WORK/governed.json.bak"
+python3 - "$P/baselines/governed.json" <<'PY'
+import json, sys
+p = sys.argv[1]; g = json.load(open(p))
+g["derived"] = [{"output": "exports/tank.txt", "command": ["python3", "scripts/export.py"],
+                 "inputs": ["models/tank.sysml"]}]
+json.dump(g, open(p, "w"), indent=2)
+PY
+run reproduce
+expect 0 "a derived output that rebuilds byte for byte reproduces" "reproduced"
+printf 'hand-edited\n' >> "$P/exports/tank.txt"; cp "$P/exports/tank.txt" "$WORK/edited"
+run reproduce
+expect 8 "a derived output edited by hand does not reproduce" "differs"
+cmp -s "$P/exports/tank.txt" "$WORK/edited" && ok "reproduce puts the committed bytes back afterwards" \
+  || bad "reproduce restores the output" "the committed file changed"
+(cd "$P" && python3 scripts/export.py)
+sed -i 's/"scripts\/export.py"/"scripts\/missing.py"/' "$P/baselines/governed.json"
+run reproduce
+expect 8 "a derived output whose command fails does not reproduce" "command-failed"
+python3 - "$P/baselines/governed.json" <<'PY'
+import json, sys
+p = sys.argv[1]; g = json.load(open(p))
+g["derived"][0]["command"] = "python3 scripts/export.py"
+json.dump(g, open(p, "w"), indent=2)
+PY
+run reproduce
+expect 1 "a command written as a shell string is refused" "list of arguments"
+cp "$WORK/governed.json.bak" "$P/baselines/governed.json"
+
 echo ""
 echo "$PASS passed, $FAIL failed"
 [ "$FAIL" -eq 0 ]

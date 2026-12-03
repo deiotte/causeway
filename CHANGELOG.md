@@ -30,10 +30,30 @@ at the time, because none were.
 ## Unreleased
 
 For the next minor release, since it now adds capability. Gate configuration
-moves to 0.11 for three new checks that warn everywhere (ADRs 0074 and 0075); no
-existing check, verdict, input class or profile cell moves. The Decision Spine
+moves to 0.12: three new checks that warn everywhere (ADRs 0074 and 0075), and
+`model-change-record` at engine contract 2 (ADR 0077); no input class, verdict or
+profile cell moves. The Decision Spine
 moves to 0.9 for one new section that only a system declaring an engineering model
 owes (ADR 0076); no existing row moves. Build DNA stays at 2.0.
+
+### An AI edit to a model says what made it, and from which baseline (ADR 0077)
+
+The part of Phase 3 that holds whatever tool a program uses. An AI edit is not
+deterministic; the record around it can be.
+
+- **`made_by` in every change record**: `person`, `tool` or `ai`. An AI edit names
+  the agent, the model version, the task and `started_from`, the latest published
+  baseline. `model-change-record` (engine contract 2) files a finding when it is
+  missing or incomplete, or the edit began from a superseded baseline.
+- **`baseline.py reproduce`** reruns the command `governed.json` declares for each
+  derived output (an export, a report) and compares the bytes. A CI tool, not a
+  gate check yet.
+- **`rules/modeling.md`**: never edit a published baseline, never invent a
+  requirement ID, never delete a verification to close the thread, change only
+  what the task names. Vendored; the bundle is 69 files.
+- **Not built:** a canonical text form and a SysML v2 parse check, which wait on a
+  program's tool. Gate configuration §10 item 18.
+- **The ServiceNow overlay is ratified again at 1.22.** No row moved.
 
 ### The spine asks the design questions behind a model (ADR 0076)
 

@@ -107,6 +107,7 @@ BUNDLE_FILES=(
   "rules/dependencies.md"
   "rules/inference.md"
   "rules/agent-workspace.md"
+  "rules/modeling.md"
   "tools/check-drift.sh"
   "tools/verify-release.sh"
   "tools/doctor.sh"
