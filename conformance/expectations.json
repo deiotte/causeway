@@ -21,9 +21,10 @@
       "sbom-drift",
       "known-vulnerabilities",
       "static-analysis",
-      "contract-tests"
+      "contract-tests",
+      "baseline-signed"
     ],
-    "$comment": "The Phase 1 vertical slice, then Group A. The first five were chosen to cover every input class the slice needs — repo-lock, repo-decisions, repo-manifests, system-record and repo-tree — rather than to be representative. ADR 0071 added the seven checks that read only those same classes plus gate-config (ato-gate.json): secrets-scan, the two waiver checks, as-built-notification, adoption-horizon-60d, dr-plan-of-record and ao-signature-sa510. Every fixture carries an SA-7.4 ADR naming its DR posture from then on, because dr-plan-of-record blocks at G2 and every fixture resolves to G2. ADR 0072 added the four that read a report the project's CI produces — sbom-drift, known-vulnerabilities, static-analysis and contract-tests — and every fixture gained an evidence/ directory holding a clean copy of each report. tests-with-source is implemented and not in scope: its input is a changeset against a base, which a fixture directory cannot carry (Build DNA open item 12, blocked on conformance-schema). Fixtures for the remaining checks land as those checks are implemented; a fixture with nothing executing it is an untested assertion."
+    "$comment": "The Phase 1 vertical slice, then Group A. The first five were chosen to cover every input class the slice needs — repo-lock, repo-decisions, repo-manifests, system-record and repo-tree — rather than to be representative. ADR 0071 added the seven checks that read only those same classes plus gate-config (ato-gate.json): secrets-scan, the two waiver checks, as-built-notification, adoption-horizon-60d, dr-plan-of-record and ao-signature-sa510. Every fixture carries an SA-7.4 ADR naming its DR posture from then on, because dr-plan-of-record blocks at G2 and every fixture resolves to G2. ADR 0072 added the four that read a report the project's CI produces — sbom-drift, known-vulnerabilities, static-analysis and contract-tests — and every fixture gained an evidence/ directory holding a clean copy of each report. tests-with-source is implemented and not in scope: its input is a changeset against a base, which a fixture directory cannot carry (Build DNA open item 12, blocked on conformance-schema). ADR 0074 added baseline-signed, which reads baselines/ in the tree: two fixtures publish one baseline, signed and unsigned, and every other fixture declares no governed artifacts. model-change-record reads a changeset and is out of scope for the reason tests-with-source is. Fixtures for the remaining checks land as those checks are implemented; a fixture with nothing executing it is an untested assertion."
   },
   "exit_code_precedence": [
     4,
@@ -60,7 +61,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         }
       }
     },
@@ -90,7 +92,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "named-approvers": {
@@ -127,7 +130,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "standard-currency": {
@@ -162,7 +166,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         }
       }
     },
@@ -192,7 +197,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "dependency-provenance": {
@@ -232,7 +238,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "install-scripts": {
@@ -269,7 +276,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "composition-state": {
@@ -304,7 +312,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "must_not": {
           "named-approvers": [
@@ -359,7 +368,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "named-approvers": {
@@ -394,7 +404,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "secrets-scan": {
@@ -431,7 +442,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "waiver-expiry": {
@@ -469,7 +481,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "waiver-horizon-60d": {
@@ -507,7 +520,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "as-built-notification": {
@@ -544,7 +558,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "dr-plan-of-record": {
@@ -579,7 +594,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "ao-signature-sa510": {
@@ -614,7 +630,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "adoption-horizon-60d": {
@@ -653,7 +670,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         }
       }
     },
@@ -683,7 +701,8 @@
           "sbom-drift": "fail",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "sbom-drift": {
@@ -723,7 +742,8 @@
           "sbom-drift": "unsupported",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         }
       }
     },
@@ -753,7 +773,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "advisory",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "known-vulnerabilities": {
@@ -791,7 +812,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "unsupported",
           "static-analysis": "pass",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         }
       }
     },
@@ -821,7 +843,8 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "advisory",
-          "contract-tests": "pass"
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "static-analysis": {
@@ -860,13 +883,76 @@
           "sbom-drift": "pass",
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
-          "contract-tests": "fail"
+          "contract-tests": "fail",
+          "baseline-signed": "not_applicable"
         },
         "evidence": {
           "contract-tests": {
             "failed": 2,
             "suites": 1
           }
+        }
+      }
+    },
+    {
+      "id": "baseline-signed-current",
+      "description": "The baseline system, plus one governed SysML v2 model, its change record, and a published baseline B1 signed by the approver whose key is in baselines/allowed-signers. Every copy of models/tank.sysml from this tree verifies CURRENT.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 0,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass",
+          "baseline-signed": "pass"
+        }
+      }
+    },
+    {
+      "id": "baseline-unsigned",
+      "description": "The same published baseline with no signature beside its manifest. A baseline nobody signed is not published, whatever the register says: a finding at every profile while the check warns, exit 0.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 0,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass",
+          "baseline-signed": "advisory"
         }
       }
     }

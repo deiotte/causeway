@@ -29,9 +29,26 @@ at the time, because none were.
 
 ## Unreleased
 
-For the next minor release, since it now adds capability. Nothing anyone owes
-changes: no gate check, verdict, input contract, profile cell or spine row moves.
-Gate configuration stays at 0.9, the spine at 0.8, and Build DNA at 2.0.
+For the next minor release, since it now adds capability. Gate configuration
+moves to 0.10 for two new checks that warn everywhere (ADR 0074); no existing check,
+verdict, input class, profile cell or spine row moves. The spine stays at 0.8 and
+Build DNA at 2.0.
+
+### The gate checks model change records and signed baselines (ADR 0074)
+
+Gate configuration 0.10 adds two checks. Both warn at every profile until a warn
+cycle earns them more, and both are not applicable until a project writes
+`baselines/governed.json`.
+
+- **`model-change-record`** files a finding when a change touches a governed file
+  without a change record, in the same change, that lists it and names an approver.
+  Deleting a model counts.
+- **`baseline-signed`** files a finding when a published baseline does not tie to
+  the register, lacks its approver's signature, or the register was edited rather
+  than appended to.
+- **The reference evaluator runs both: 22 of 31.** Conformance grows to 25 fixtures
+  over 17 checks.
+- **The ServiceNow overlay is ratified again at 1.19.** No row moved.
 
 ### A copy of a model can say whether it is the version of record (ADR 0073)
 
@@ -54,8 +71,7 @@ from its bytes alone, in any format.
 - **`docs/version-of-record.md`** walks through setup, a change, a baseline and a
   check. The bundle grows from 63 to 67 files.
 
-No gate check reads any of this yet; `model-change-record` and `baseline-signed`
-come next.
+The two gate checks that read it are ADR 0074, above.
 
 ### The reference evaluator runs 20 of the 29 checks and writes the receipt (ADR 0072)
 
