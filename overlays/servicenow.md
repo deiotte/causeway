@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Overlay** | `overlays/servicenow` · machine-readable projection in `servicenow.json` |
-| **Version** | 1.19 |
-| **Ratified against** | Decision Spine v0.8 · Gate configuration v0.10 · Build DNA v2.0 |
+| **Version** | 1.20 |
+| **Ratified against** | Decision Spine v0.8 · Gate configuration v0.11 · Build DNA v2.0 |
 | **Reconciled at** | Causeway 3.0.0. History, not a currency claim — the row above is what CI enforces. |
 | **Applies to** | Development, configuration, and integration work delivered on a ServiceNow instance |
 | **Governs** | Nothing. Causeway core governs. See `overlays/README.md`. |
@@ -45,6 +45,18 @@
 > What 1.2 adds is `overlays/servicenow.json`: the same overlay, machine-readable.
 > §1 also now states the posture the rest of the document has always assumed and
 > never wrote down. Both exist for the same reason — see below.
+
+> ## Ratified again at 1.20
+>
+> **Gate configuration moved to 0.11** (ADR 0075): one check, `trace-closure`,
+> reads the requirements a project's SysML v2 text declares and asks whether each is
+> satisfied and verified. It files findings at every profile and blocks nowhere, so
+> no profile's blocking count moved, and it is not applicable to an app whose
+> repository declares no requirement.
+>
+> **No row moved.** `servicenow.json` gives it an evidence statement. It has no
+> platform source: a requirement record in an instance table is not the short name
+> a model declares. It reads the app repository, so it needs `repo-tree`.
 
 > ## Ratified again at 1.19
 >
@@ -510,7 +522,7 @@ anywhere else. It is also the section teams skip first.
 | Short-form rows inherited | 1 of 23 (SA-4.1) |
 | Named-approver rows, all dispositions | 8 of 8 still require a name |
 | One-way rows given platform vocabulary in §6 | 5 of 28 |
-| Checks reading at least one `repo-*` input class | 19 of 31 |
+| Checks reading at least one `repo-*` input class | 20 of 32 |
 | Of those, blocking at G2 | 10 of 16 |
 | Input classes an update-set-only shop cannot supply | 5 of 16, or 6 with no documentation repository either |
 | Rows added, retired, or reclassified by this overlay | **0** |
@@ -776,7 +788,7 @@ read a repository reports the configuration error, not the promote-or-sunset blo
 The governance conversation this platform most needs to have is the one that gets
 hidden by an unreadable engine.
 
-**An instance-only engine blocks at G0.** Twelve of the 31 checks read no `repo-*`
+**An instance-only engine blocks at G0.** Twelve of the 32 checks read no `repo-*`
 class at all. Those twelve are executable against the portfolio record, the TA
 record, the catalog, the evidence store and the two scanner reports — and they are
 not enough at any profile:

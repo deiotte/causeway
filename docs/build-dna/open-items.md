@@ -170,8 +170,8 @@ comes to reference a different item than the one it closed.
    first asked for. ADR 0072 added the five that read a report the project's CI
    produces (`sbom-drift`, `known-vulnerabilities`, `static-analysis`,
    `contract-tests`, `tests-with-source`) and the §7 receipt. ADR 0074 added the two
-   gate checks it introduced, `model-change-record` and `baseline-signed`. That is
-   22 of 31, and every check whose input lives in the repository or its CI. Two
+   gate checks it introduced, `model-change-record` and `baseline-signed`, and ADR
+   0075 added `trace-closure`. That is 23 of 32, and every check whose input lives in the repository or its CI. Two
    things keep the item open. `tests-with-source` and `model-change-record` have no
    conformance fixture, because a fixture
    cannot carry a changeset and `expectations.json` cannot yet say what one should

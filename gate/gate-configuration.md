@@ -1,6 +1,6 @@
 # Causeway Gate Configuration
 
-**Version:** 0.10
+**Version:** 0.11
 **Depends on:** Decision Spine v0.8 (gate profiles G0–G3, criticality class, † rows,
 adoption horizon)
 **Implements in:** any conforming engine — see §11 for the engine contract
@@ -153,6 +153,7 @@ downgrades to a finding. The *Modifiers* subsection below lists them.
 | **Static analysis** — no error-level result unfixed or unjustified | SARIF | ○ | ○ | ○ | ○ |
 | **Model change record** — a change to a governed model carries its change record | changed-file set + `changes/` | ○ | ○ | ○ | ○ |
 | **Published baselines verify** — register ties, every baseline signed | `baselines/` | ○ | ○ | ○ | ○ |
+| **Requirements traced in the model** — every requirement satisfied and verified, or excluded by name | SysML v2 text | ○ | ○ | ○ | ○ |
 
 Two things worth noticing in that table. The security floor blocks at *every*
 profile — secrets, SBOM drift, dependency provenance, install-script execution,
@@ -170,6 +171,10 @@ The two configuration-management checks added in v0.10, `model-change-record` an
 `baseline-signed`, warn everywhere for the same reason. Both are `not_applicable`
 until a repository declares governed artifacts, so they cost a project that
 governs no model nothing. §10 item 16 tracks their promotion.
+
+`trace-closure`, added in v0.11, warns everywhere for the same reason and is
+`not_applicable` until the repository's SysML v2 text declares a requirement with a
+short name. §10 item 17 tracks its promotion.
 
 ### Modifiers
 
@@ -498,7 +503,35 @@ These two checks are what make that more than a convention. ADR 0074.
   not verify are both sentences a waiver would have to commit somebody to, and
   nobody signs those.
 - Neither reads inside a model. Whether a requirement is traced to an element and a
-  verification is a different check, for when a spine section asks it.
+  verification is `trace-closure`, below.
+
+### `trace-closure` — the digital thread
+
+`trace_closure_check(requirements, satisfy, verify, exclusions)`
+
+A requirement is identified by its SysML v2 short name, the ID in angle quotes
+(`requirement def <'VR-1'> MaxCurbMass`). That one ID is the thread: the string a
+Survey row, an ADR, a change record and a test cite is the one the model declares,
+so following it needs no mapping table that can drift from the model. ADR 0075.
+
+- **It reads the textual notation only**, and only enough to follow three things:
+  requirement declarations with a short name, `satisfy ... by ...`, and `verify ...`
+  inside a verification. Comments, doc comments included, are not read. It is not a
+  SysML v2 parser and does not judge whether a model is valid. When
+  `baselines/governed.json` exists, only the governed `.sysml` files are the model;
+  otherwise every `.sysml` file outside vendored directories is. The reference
+  reader is `tools/trace.py`.
+- **A requirement is closed when something satisfies it and a verification
+  verifies it.** A `satisfy` or `verify` that names no requirement is dangling, and
+  fails whatever the exclusions say: it is a broken reference, not an open end.
+- **Waivable per requirement, through `ato-gate.json`.** An exclusion for
+  `trace-closure` lists the requirement IDs it covers under `requirements` and
+  carries the expiry every exclusion carries (§6). One without a list covers
+  nothing: a blanket exclusion of the thread is the gate turned off. The sentence it
+  commits somebody to can be signed: *this requirement is not yet verified, and will
+  be by this date*.
+- A model held only in a binary tool format declares nothing this check can read.
+  Its exports can still be baselined; its thread needs the tool or a text export.
 
 ### `tests-with-source` — what it measures, and what it does not
 
@@ -658,7 +691,9 @@ paths, thresholds, and named exclusions.
     "SA-9.4":  { "name": "...", "role": "Records Officer" }
   },
   "exclusions": [
-    { "check": "contract-tests", "reason": "...", "expires": "2026-12-31" }
+    { "check": "contract-tests", "reason": "...", "expires": "2026-12-31" },
+    // trace-closure only: the requirement IDs the exclusion covers. See §4.
+    { "check": "trace-closure", "requirements": ["VR-2"], "reason": "...", "expires": "2027-03-31" }
   ]
 }
 ```
@@ -846,6 +881,12 @@ first `if`.
     check exists for; one missing for a reformat or an export that only moved a
     timestamp says the governed globs or the export need tightening first. §10 item
     16.
+13. **Run `trace-closure` warn-only** (v0.11). It is `not_applicable` until a
+    repository's SysML v2 text declares a requirement with a short name. After one
+    cycle, decide promotion from what fired: an unverified requirement nobody had
+    noticed is the finding; a requirement the reader missed because the model
+    writes it in a form the reader does not follow says the reader needs work
+    first. §10 item 17.
 
 Steps 1 and 3 are the whole risk. If the portfolio backfill in step 1 stalls,
 the default in §3 means every unbackfilled system resolves to C1 and gets the
@@ -1063,6 +1104,13 @@ checked. See ADR 0025.
     a repository that actually governs a model, and none has yet. Opened in gate
     configuration v0.10 by ADR 0074.
 
+17. **The digital-thread check blocks nowhere.** `trace-closure` arrived in v0.11
+    filing findings at every profile, for the reason item 15 gives. The likely
+    direction is blocking at G2 and above, once a program's model has been read by
+    it for a cycle and its findings have been compared with what the program's
+    systems engineers believe is open. Opened in gate configuration v0.11 by ADR
+    0075.
+
 **Closed in v0.4: `spine.version` drift.** Item 4 through v0.3, carried unratified
 since Decision Spine v0.4. The standing recommendation — forced at the next TA
 renewal or promotion — did not survive being read against §4: `ta-valid` and
@@ -1101,7 +1149,7 @@ Three machine-readable artifacts, vendored and checksummed like everything else.
 | `bundle/manifest.json` | Which exact bytes of the above a given evaluation ran against. |
 
 `checks.json` is the new one and it carries the part that was never written down:
-for each of the 31 checks, a stable id, the question it answers in a sentence, its
+for each of the 32 checks, a stable id, the question it answers in a sentence, its
 applicability rule, its waiver eligibility and form, the evidence keys it
 contributes to the receipt, its control mappings, its spine rows, remediation
 text, the version that introduced it, and an **engine contract number**.
@@ -1148,7 +1196,7 @@ stated in terms of a capability rather than a list, and closing it once unlocks
 every check that reads the changed-file set rather than one.
 
 The classes also make the largest integration cost visible at the top rather than
-at the bottom. Nineteen of the 31 checks read one of the six `repo-*` classes.
+at the bottom. Twenty of the 32 checks read one of the six `repo-*` classes.
 An engine evaluating portfolio records and SBOMs is not most of the way to
 executing this standard, whatever its check count suggests, and an input-class
 declaration says so in one line.

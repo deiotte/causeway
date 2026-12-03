@@ -22,9 +22,10 @@
       "known-vulnerabilities",
       "static-analysis",
       "contract-tests",
-      "baseline-signed"
+      "baseline-signed",
+      "trace-closure"
     ],
-    "$comment": "The Phase 1 vertical slice, then Group A. The first five were chosen to cover every input class the slice needs — repo-lock, repo-decisions, repo-manifests, system-record and repo-tree — rather than to be representative. ADR 0071 added the seven checks that read only those same classes plus gate-config (ato-gate.json): secrets-scan, the two waiver checks, as-built-notification, adoption-horizon-60d, dr-plan-of-record and ao-signature-sa510. Every fixture carries an SA-7.4 ADR naming its DR posture from then on, because dr-plan-of-record blocks at G2 and every fixture resolves to G2. ADR 0072 added the four that read a report the project's CI produces — sbom-drift, known-vulnerabilities, static-analysis and contract-tests — and every fixture gained an evidence/ directory holding a clean copy of each report. tests-with-source is implemented and not in scope: its input is a changeset against a base, which a fixture directory cannot carry (Build DNA open item 12, blocked on conformance-schema). ADR 0074 added baseline-signed, which reads baselines/ in the tree: two fixtures publish one baseline, signed and unsigned, and every other fixture declares no governed artifacts. model-change-record reads a changeset and is out of scope for the reason tests-with-source is. Fixtures for the remaining checks land as those checks are implemented; a fixture with nothing executing it is an untested assertion."
+    "$comment": "The Phase 1 vertical slice, then Group A. The first five were chosen to cover every input class the slice needs — repo-lock, repo-decisions, repo-manifests, system-record and repo-tree — rather than to be representative. ADR 0071 added the seven checks that read only those same classes plus gate-config (ato-gate.json): secrets-scan, the two waiver checks, as-built-notification, adoption-horizon-60d, dr-plan-of-record and ao-signature-sa510. Every fixture carries an SA-7.4 ADR naming its DR posture from then on, because dr-plan-of-record blocks at G2 and every fixture resolves to G2. ADR 0072 added the four that read a report the project's CI produces — sbom-drift, known-vulnerabilities, static-analysis and contract-tests — and every fixture gained an evidence/ directory holding a clean copy of each report. tests-with-source is implemented and not in scope: its input is a changeset against a base, which a fixture directory cannot carry (Build DNA open item 12, blocked on conformance-schema). ADR 0074 added baseline-signed, which reads baselines/ in the tree: two fixtures publish one baseline, signed and unsigned, and every other fixture declares no governed artifacts. model-change-record reads a changeset and is out of scope for the reason tests-with-source is. Fixtures for the remaining checks land as those checks are implemented; a fixture with nothing executing it is an untested assertion. ADR 0075 added trace-closure, which reads the SysML v2 text in the tree: trace-closed declares one requirement that is satisfied and verified, trace-unverified declares the same requirement with no verification, and every other fixture declares no requirement, so the check is not applicable there."
   },
   "exit_code_precedence": [
     4,
@@ -62,7 +63,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         }
       }
     },
@@ -93,7 +95,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "named-approvers": {
@@ -131,7 +134,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "standard-currency": {
@@ -167,7 +171,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         }
       }
     },
@@ -198,7 +203,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "dependency-provenance": {
@@ -239,7 +245,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "install-scripts": {
@@ -277,7 +284,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "composition-state": {
@@ -313,7 +321,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "must_not": {
           "named-approvers": [
@@ -369,7 +378,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "named-approvers": {
@@ -405,7 +415,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "secrets-scan": {
@@ -443,7 +454,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "waiver-expiry": {
@@ -482,7 +494,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "waiver-horizon-60d": {
@@ -521,7 +534,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "as-built-notification": {
@@ -559,7 +573,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "dr-plan-of-record": {
@@ -595,7 +610,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "ao-signature-sa510": {
@@ -631,7 +647,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "adoption-horizon-60d": {
@@ -671,7 +688,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         }
       }
     },
@@ -702,7 +720,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "sbom-drift": {
@@ -743,7 +762,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         }
       }
     },
@@ -774,7 +794,8 @@
           "known-vulnerabilities": "advisory",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "known-vulnerabilities": {
@@ -813,7 +834,8 @@
           "known-vulnerabilities": "unsupported",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         }
       }
     },
@@ -844,7 +866,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "advisory",
           "contract-tests": "pass",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "static-analysis": {
@@ -884,7 +907,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "fail",
-          "baseline-signed": "not_applicable"
+          "baseline-signed": "not_applicable",
+          "trace-closure": "not_applicable"
         },
         "evidence": {
           "contract-tests": {
@@ -921,7 +945,8 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "pass"
+          "baseline-signed": "pass",
+          "trace-closure": "not_applicable"
         }
       }
     },
@@ -952,7 +977,72 @@
           "known-vulnerabilities": "pass",
           "static-analysis": "pass",
           "contract-tests": "pass",
-          "baseline-signed": "advisory"
+          "baseline-signed": "advisory",
+          "trace-closure": "not_applicable"
+        }
+      }
+    },
+    {
+      "id": "trace-closed",
+      "description": "g2-compliant with one SysML v2 model declaring requirement PR-1, which an element satisfies and a verification verifies. A closed thread passes.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 0,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable",
+          "trace-closure": "pass"
+        }
+      }
+    },
+    {
+      "id": "trace-unverified",
+      "description": "The same model with the verification removed. A requirement nothing verifies is an open end in the thread: a finding at every profile while the check warns, exit 0.",
+      "resolves": {
+        "tier": "mission",
+        "criticality_class": "C2",
+        "profile": "G2"
+      },
+      "expect": {
+        "exit_code": 0,
+        "checks": {
+          "standard-currency": "pass",
+          "named-approvers": "pass",
+          "dependency-provenance": "pass",
+          "composition-state": "pass",
+          "install-scripts": "pass",
+          "secrets-scan": "pass",
+          "waiver-expiry": "pass",
+          "waiver-horizon-60d": "pass",
+          "as-built-notification": "not_applicable",
+          "adoption-horizon-60d": "pass",
+          "dr-plan-of-record": "pass",
+          "ao-signature-sa510": "not_applicable",
+          "sbom-drift": "pass",
+          "known-vulnerabilities": "pass",
+          "static-analysis": "pass",
+          "contract-tests": "pass",
+          "baseline-signed": "not_applicable",
+          "trace-closure": "advisory"
         }
       }
     }

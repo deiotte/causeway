@@ -3,7 +3,7 @@
   "$authority": "This file defines WHAT each check means and WHAT INPUT it needs. profiles.json defines WHERE each one blocks. An engine needs both.",
   "schema_version": "1.0",
   "standard_version": "3.1.0",
-  "gate_config_version": "0.10",
+  "gate_config_version": "0.11",
   "spine_version": "0.8",
 
   "input_classes": {
@@ -625,6 +625,38 @@
       ],
       "remediation": "Have the approver sign the manifest (tools/baseline.py sign), restore the register line or manifest that was edited, or add the approver's key to the allowed-signers file through a reviewed change. A published baseline is never edited: cut a new one that supersedes it.",
       "introduced_in": "0.10",
+      "engine_contract": 1,
+      "exit_code": 1
+    },
+    {
+      "id": "trace-closure",
+      "title": "Requirements traced in the model",
+      "question": "Is every requirement the model declares satisfied by a model element and verified by a verification?",
+      "description": "Reads the project's SysML v2 text: the governed .sysml files where baselines/governed.json exists, otherwise every .sysml file. A requirement is one declared with a short name (requirement def <'VR-1'> ...). Each must be the subject of a satisfy relationship and of a verify inside a verification, and every satisfy and verify must name a requirement the model declares. A requirement left open is covered only by a live ato-gate.json exclusion for this check that lists its ID under requirements. Binary model formats are not read.",
+      "inputs": [
+        "repo-tree",
+        "gate-config"
+      ],
+      "applicability": "not_applicable when the repository's SysML v2 text declares no requirement with a short name.",
+      "waiverable": true,
+      "waiver_form": "gate-exclusion",
+      "evidence": [
+        "requirements",
+        "unsatisfied",
+        "unverified",
+        "dangling",
+        "waived"
+      ],
+      "controls": [
+        "sa-11",
+        "sa-17",
+        "cm-2"
+      ],
+      "spine_rows": [
+        "SA-8.3"
+      ],
+      "remediation": "Add the satisfy relationship naming the element that meets the requirement, and a verification whose objective verifies it; or correct the reference that names no requirement. A requirement that is deliberately open for now takes a dated exclusion in ato-gate.json listing its ID, with the reason and who accepted it.",
+      "introduced_in": "0.11",
       "engine_contract": 1,
       "exit_code": 1
     }

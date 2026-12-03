@@ -112,7 +112,7 @@ PY
   && ok "the profile cell decides the verdict: block → fail, warn → advisory, skip → not_run" \
   || bad "the profile cell decides the verdict" "$(jq_ "$WORK/r.json" '{k: v["verdict"] for k, v in d["checks"].items()}')"
 
-bad_v="$(jq_ "$WORK/r.json" '[k for k, v in d["checks"].items() if k not in ("standard-currency","named-approvers","dependency-provenance","composition-state","install-scripts","shortform-closure","oneway-closure","class-scoped-closure","secrets-scan","waiver-expiry","waiver-horizon-60d","as-built-notification","adoption-horizon-60d","dr-plan-of-record","ao-signature-sa510","model-change-record","baseline-signed") and v["verdict"] not in ("unsupported","not_run")]')"
+bad_v="$(jq_ "$WORK/r.json" '[k for k, v in d["checks"].items() if k not in ("standard-currency","named-approvers","dependency-provenance","composition-state","install-scripts","shortform-closure","oneway-closure","class-scoped-closure","secrets-scan","waiver-expiry","waiver-horizon-60d","as-built-notification","adoption-horizon-60d","dr-plan-of-record","ao-signature-sa510","model-change-record","baseline-signed","trace-closure") and v["verdict"] not in ("unsupported","not_run")]')"
 [ "$bad_v" = "[]" ] \
   && ok "a check this file does not implement is unsupported or not run, never pass" \
   || bad "a check this file does not implement is unsupported or not run, never pass" "$bad_v"
@@ -633,6 +633,42 @@ mv "$G/baselines/allowed-signers" "$WORK/as"
 [ "$(mc baseline-signed "['verdict']")" = advisory ] \
   && ok "baseline-signed: no allowed-signers file is the project's finding, not a pass" || bad "no allowed-signers" "$(mc baseline-signed "")"
 mv "$WORK/as" "$G/baselines/allowed-signers"
+
+# trace-closure: every requirement satisfied and verified (ADR 0075).
+T="$WORK/traced"; mkdir -p "$T"; cp -r "$P/." "$T/"; rm -rf "${T:?}/baselines"
+tc() { "${EVAL[@]}" "$T" --date 2026-11-17 --json > "$WORK/tc.json" || true; jq_ "$WORK/tc.json" "d['checks']['trace-closure']$1"; }
+[ "$(tc "['verdict']")" = not_applicable ] \
+  && ok "trace-closure: not applicable where no requirement has a short name" || bad "trace not applicable" "$(tc "")"
+mkdir -p "$T/models"
+cat > "$T/models/v.sysml" <<'SYSML'
+package V {
+    requirement def <'VR-1'> MaxMass;
+    requirement def <'VR-2'> MinRange;
+    part car;
+    satisfy MaxMass by car;
+    satisfy MinRange by car;
+    verification def MassTest { objective { verify MaxMass; } }
+}
+SYSML
+echo '{}' > "$T/ato-gate.json"
+[ "$(tc "['verdict']")" = advisory ] && [ "$(tc "['evidence']['unverified']")" = "['VR-2']" ] \
+  && ok "trace-closure: an unverified requirement is a finding while the check warns" || bad "trace unverified" "$(tc "")"
+echo '{ "exclusions": [ { "check": "trace-closure", "reason": "range test booked", "expires": "2027-01-31" } ] }' > "$T/ato-gate.json"
+[ "$(tc "['verdict']")" = advisory ] \
+  && ok "trace-closure: an exclusion that lists no requirement covers nothing" || bad "blanket exclusion" "$(tc "")"
+echo '{ "exclusions": [ { "check": "trace-closure", "requirements": ["VR-2"], "reason": "range test booked", "expires": "2027-01-31" } ] }' > "$T/ato-gate.json"
+[ "$(tc "['verdict']")" = waived ] && [ "$(tc "['evidence']['waived']")" = "['VR-2']" ] \
+  && ok "trace-closure: an exclusion naming the open requirement waives it, dated" || bad "trace waived" "$(tc "")"
+echo '{ "exclusions": [ { "check": "trace-closure", "requirements": ["VR-2"], "reason": "range test booked", "expires": "2026-10-31" } ] }' > "$T/ato-gate.json"
+[ "$(tc "['verdict']")" = advisory ] \
+  && ok "trace-closure: an expired exclusion waives nothing" || bad "expired trace exclusion" "$(tc "")"
+printf '    verification def RangeDrive { objective { verify MinRange; } }\n' > "$T/models/w.sysml"
+[ "$(tc "['verdict']")" = pass ] && [ "$(tc "['evidence']['requirements']")" = 2 ] \
+  && ok "trace-closure: every requirement satisfied and verified passes" || bad "trace closed" "$(tc "")"
+printf 'verification def Ghost { objective { verify NoSuch; } }\n' >> "$T/models/w.sysml"
+echo '{ "exclusions": [ { "check": "trace-closure", "requirements": ["NoSuch"], "reason": "x", "expires": "2027-01-31" } ] }' > "$T/ato-gate.json"
+[ "$(tc "['verdict']")" = advisory ] && grep -q NoSuch <<<"$(tc "['evidence']['dangling']")" \
+  && ok "trace-closure: a verify naming no requirement is a finding no exclusion covers" || bad "trace dangling" "$(tc "")"
 
 rm "$P/system.json"
 "${EVAL[@]}" "$P" --date 2026-11-17 >/dev/null 2>&1 && rc=0 || rc=$?

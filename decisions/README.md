@@ -167,6 +167,7 @@ A project's own files under configuration control: published baselines, change r
 |---|---|---|
 | [0073](0073-publish-signed-baselines-so-a-copy-of-a-model-can-say-if-it-is-current.md) | Publish signed baselines of a project's governed files, so any copy of a model can say whether it is the version of record | Accepted |
 | [0074](0074-check-model-change-records-and-signed-baselines-at-the-gate.md) | Check model change records and signed baselines at the gate — two checks, warn-only everywhere | Accepted |
+| [0075](0075-follow-a-requirement-through-the-model-by-its-short-name.md) | Follow a requirement through the model by its SysML v2 short name, and check the thread closes — warn-only everywhere | Accepted |
 
 ### Distribution
 
