@@ -3,7 +3,7 @@
   "$authority": "This file defines WHAT each check means and WHAT INPUT it needs. profiles.json defines WHERE each one blocks. An engine needs both.",
   "schema_version": "1.0",
   "standard_version": "3.1.0",
-  "gate_config_version": "0.11",
+  "gate_config_version": "0.12",
   "spine_version": "0.9",
 
   "input_classes": {
@@ -568,8 +568,8 @@
     {
       "id": "model-change-record",
       "title": "Model change carries its change record",
-      "question": "Does a change to a governed model carry a change record naming every governed file it touches and an approver?",
-      "description": "Applies when the repository declares governed artifacts in baselines/governed.json. Partitions the changed-file set into governed artifacts, by that file's globs, and change records under its change_records directory. Every changed governed file, deletions included, must be listed under artifacts in a change record added or modified by the same change, and each such record must name an approver. The change and its record land in one commit, so the record cannot drift from the edit it describes.",
+      "question": "Does a change to a governed model carry a change record naming every governed file it touches, an approver, and what made the edit?",
+      "description": "Applies when the repository declares governed artifacts in baselines/governed.json. Partitions the changed-file set into governed artifacts, by that file's globs, and change records under its change_records directory. Every changed governed file, deletions included, must be listed under artifacts in a change record added or modified by the same change, and each such record must name an approver. From gate configuration 0.12 (contract 2) each such record must also carry made_by: the kind of hand that made the edit (person, tool or ai); a tool names itself; an AI edit names the agent, the model version, the task and the published baseline it started from, which must be the latest. The change and its record land in one commit, so the record cannot drift from the edit it describes.",
       "inputs": [
         "repo-changeset",
         "repo-tree"
@@ -581,7 +581,8 @@
         "governed_changed",
         "change_records",
         "uncovered",
-        "records_without_approver"
+        "records_without_approver",
+        "records_without_provenance"
       ],
       "controls": [
         "cm-3",
@@ -591,9 +592,9 @@
       "spine_rows": [
         "SA-8.5"
       ],
-      "remediation": "Add a change record under the change_records directory (templates/model-change-record.md) listing every governed file the change touches and the person whose merge approves it, in the same pull request.",
+      "remediation": "Add a change record under the change_records directory (templates/model-change-record.md) listing every governed file the change touches, the person whose merge approves it, and a made_by block saying what made the edit and, for an AI edit, from which published baseline, in the same pull request.",
       "introduced_in": "0.10",
-      "engine_contract": 1,
+      "engine_contract": 2,
       "exit_code": 1
     },
     {

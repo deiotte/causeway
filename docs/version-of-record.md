@@ -39,13 +39,32 @@ file.
 
    This is the list of people whose signature makes a baseline published. A
    change to it is reviewed like any other.
+5. If anything is generated from the model (an export, a report, a document),
+   list it under `derived` with the command that rebuilds it, as a list of
+   arguments rather than a shell string:
+
+   ```json
+   "derived": [
+     { "output": "exports/vehicle.mdzip",
+       "command": ["python3", "scripts/make-export.py"],
+       "inputs": ["models/vehicle.sysml"] }
+   ]
+   ```
+
+   `python3 tools/baseline.py reproduce` runs each command and compares the
+   result with the committed bytes, then puts the committed file back. Run it in
+   CI. A derived file nobody can rebuild is a claim, not an output.
 
 ## Change a model
 
 1. Make the change on a branch.
 2. In the same pull request, add `changes/MCR-NNNN-<slug>.md` from
    `templates/model-change-record.md`. List every governed file it touches under
-   `artifacts`, and name the approver.
+   `artifacts`, name the approver, and fill in `made_by`: `person`, `tool` or
+   `ai`. An AI edit names the agent, the model version, the task it was given,
+   and `started_from`, the latest published baseline it began from. Check that
+   first with `baseline.py verify`. `rules/modeling.md` is the rest of what an
+   edit owes.
 3. The approver reviews and merges. The merge is the approval, as it is for an
    ADR. The change and its record land in one commit.
 
@@ -103,16 +122,21 @@ register does not verify.
 ## What this does not do
 
 - It does not read inside a model. Whether a requirement has a verification, or
-  an element is traced, is Phase 2 of the MBSE proposal and not built yet.
-- It does not make an AI edit deterministic. It makes the record around the edit
-  deterministic: which change, approved by whom, landed in which signed baseline.
+  an element is traced, is `tools/trace.py` and the gate's `trace-closure` check
+  (ADR 0075).
+- It does not make an AI edit deterministic. It makes everything around the edit
+  deterministic: the baseline it started from, the agent, model and task that
+  made it, the derived outputs that must rebuild from it, who approved it, and
+  which signed baseline it landed in (ADR 0077).
+- It does not check that a model is valid SysML, or put it in one canonical text
+  layout. Both wait on knowing which tool a program uses (ADR 0077).
 - It does not prove a key was kept safe. Who holds each key in
   `allowed-signers`, and what happens when one is lost, is the project's to
   decide and write down.
 - The gate checks it, but only as a warning for now. `model-change-record` files
   a finding when a governed file changes without a change record that lists it,
-  and `baseline-signed` when a published baseline does not verify. Both block
-  nowhere until a warn cycle in a real project shows what they fire on (ADR 0074).
+  or whose record does not say what made the edit, and `baseline-signed` when a
+  published baseline does not verify. Both block nowhere until a warn cycle in a real project shows what they fire on (ADR 0074).
 
 Standards behind it: EIA-649C (configuration management: identification,
 change control, status accounting, audit), DoDI 5000.97 (digital engineering:

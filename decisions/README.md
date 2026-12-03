@@ -169,6 +169,7 @@ A project's own files under configuration control: published baselines, change r
 | [0074](0074-check-model-change-records-and-signed-baselines-at-the-gate.md) | Check model change records and signed baselines at the gate — two checks, warn-only everywhere | Accepted |
 | [0075](0075-follow-a-requirement-through-the-model-by-its-short-name.md) | Follow a requirement through the model by its SysML v2 short name, and check the thread closes — warn-only everywhere | Accepted |
 | [0076](0076-add-engineering-models-and-the-digital-thread-to-the-spine.md) | Add SA-10, Engineering Models & Digital Thread, to the spine — owed only by a system that declares a model | Accepted |
+| [0077](0077-record-what-made-a-model-edit-and-rebuild-what-it-derives.md) | Record what made a model edit and from which baseline, rebuild what the model derives, and write the rules for editing it | Accepted |
 
 ### Distribution
 

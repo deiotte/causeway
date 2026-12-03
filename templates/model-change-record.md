@@ -10,6 +10,12 @@ decisions: []           # ADRs this change carries out or rests on (0042, ...). 
 approver:               # the person whose merge approves this change: a name, not a role
   name:
   role:
+made_by:                # what made the edit. ADR 0077; the gate's model-change-record reads it
+  kind:                 # person | tool | ai
+  agent:                # tool or ai: the tool or AI agent, with its version
+  model:                # ai: the model version, exactly as the tool reports it
+  task:                 # ai: what it was asked to do, in one line, or a link to the prompt
+  started_from:         # ai: the published baseline the edit began from (the latest); optional otherwise
 ---
 
 ## Change
@@ -28,5 +34,6 @@ model, other models that read this one. "None found" is an answer; a blank is no
 
 ## How it was made
 
-Who or what made the edit: a person, a tool, or an AI session (name the agent and
-model version). Enough that someone could make it again and compare.
+Anything `made_by` cannot hold: the prompt in full or where it is kept, what the
+reviewer checked by hand, what was regenerated (`baseline.py reproduce`). Enough
+that someone could make the edit again from the same baseline and compare.

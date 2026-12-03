@@ -603,6 +603,11 @@ gq add -A; gq commit -qm "record, no approver"
   || bad "record without approver" "$(mc model-change-record "")"
 printf -- '---\nmcr: "0001"\napprover:\n  name: Pat Doe\n  role: CCB chair\nartifacts:\n  - models/tank.sysml\n---\n' > "$G/changes/MCR-0001-capacity.md"
 gq commit -qam "approver named"
+grep -q "made_by.kind" <<<"$(mc model-change-record "['evidence']['records_without_provenance']")" \
+  && ok "model-change-record: a record that does not say what made the edit is a finding (contract 2)" \
+  || bad "record without made_by" "$(mc model-change-record "")"
+printf -- '---\nmcr: "0001"\napprover:\n  name: Pat Doe\n  role: CCB chair\nmade_by:\n  kind: person\nartifacts:\n  - models/tank.sysml\n---\n' > "$G/changes/MCR-0001-capacity.md"
+gq commit -qam "made by a person"
 [ "$(mc model-change-record "['verdict']")" = pass ] \
   && ok "model-change-record: a named approver and every changed file listed passes (block-list form too)" \
   || bad "covered change" "$(mc model-change-record "")"
@@ -633,6 +638,29 @@ mv "$G/baselines/allowed-signers" "$WORK/as"
 [ "$(mc baseline-signed "['verdict']")" = advisory ] \
   && ok "baseline-signed: no allowed-signers file is the project's finding, not a pass" || bad "no allowed-signers" "$(mc baseline-signed "")"
 mv "$WORK/as" "$G/baselines/allowed-signers"
+
+# made_by for an AI edit: agent, model, task, and the latest published baseline (ADR 0077).
+rec() { printf -- '---\nmcr: "0001"\napprover:\n  name: Pat Doe\n  role: CCB chair\nmade_by:\n%bartifacts: [models/tank.sysml, models/pump.sysml]\n---\n' "$1" > "$G/changes/MCR-0001-capacity.md"; }
+prov() { mc model-change-record "['evidence']['records_without_provenance']"; }
+rec '  kind: ai\n  agent: Claude Code 2.1\n'
+grep -q "made_by.model is empty" <<<"$(prov)" && grep -q "made_by.started_from is empty" <<<"$(prov)" \
+  && ok "made_by: an AI edit that names no model version or starting baseline is a finding" || bad "ai provenance incomplete" "$(prov)"
+rec '  kind: ai\n  agent: Claude Code 2.1\n  model: example-model-1\n  task: raise tank capacity to 60 L\n  started_from: B9\n'
+grep -q "B9 is not a published baseline" <<<"$(prov)" \
+  && ok "made_by: started_from must be a published baseline" || bad "unknown started_from" "$(prov)"
+rec '  kind: ai\n  agent: Claude Code 2.1\n  model: example-model-1\n  task: raise tank capacity to 60 L\n  started_from: B1\n'
+[ "$(prov)" = "{}" ] && [ "$(mc model-change-record "['verdict']")" = pass ] \
+  && ok "made_by: an AI edit from the latest baseline, with its model and task, passes" || bad "ai provenance complete" "$(mc model-change-record "")"
+gq add -A; gq commit -qm "ai record"
+(cd "$G" && "${BLT[@]}" cut B2 --date 2026-11-12 --approver-name "Pat Doe" --approver-role "CCB chair" \
+   --principal pat@example.invalid --change-record changes/MCR-0001-capacity.md >/dev/null)
+grep -q "B1 is superseded by B2" <<<"$(prov)" \
+  && ok "made_by: an edit that started from a superseded baseline is a finding" || bad "superseded started_from" "$(prov)"
+gq checkout -q -- baselines; gq clean -qfd baselines
+rec '  kind: tool\n'
+grep -q "made_by.agent is empty for a tool edit" <<<"$(prov)" \
+  && ok "made_by: a tool edit names the tool" || bad "tool provenance" "$(prov)"
+gq checkout -q -- changes
 
 # trace-closure: every requirement satisfied and verified (ADR 0075).
 T="$WORK/traced"; mkdir -p "$T"; cp -r "$P/." "$T/"; rm -rf "${T:?}/baselines"

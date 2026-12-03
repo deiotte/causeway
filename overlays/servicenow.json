@@ -3,10 +3,10 @@
   "$authority": "No gate check reads this file. An overlay may not change what any check does (overlays/README.md, containment rules), and publishing dispositions in JSON does not make them gate input. This exists so an engine, a register scaffold or a dashboard can consume the mapping without parsing markdown.",
   "schema_version": "1.0",
   "overlay": "servicenow",
-  "overlay_version": "1.21",
+  "overlay_version": "1.22",
   "ratified_against": {
     "spine": "0.9",
-    "gate_config": "0.11",
+    "gate_config": "0.12",
     "build_dna": "2.0"
   },
   "reconciled_at_standard": "3.0.0",

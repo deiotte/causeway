@@ -1152,19 +1152,25 @@ def check_model_change_record(ctx):
         elif tool.is_governed(path, gov["artifacts"]):
             governed.append(path)
     ev = {"governed_changed": sorted(governed), "change_records": sorted(records),
-          "uncovered": [], "records_without_approver": []}
+          "uncovered": [], "records_without_approver": [], "records_without_provenance": {}}
     if not governed:
         ev["reason"] = "no governed file changed"
         return "not_applicable", ev
     covered = set()
+    entries = tool.read_register(project)[0] if (project / "baselines" / "PUBLISHED").is_file() else []
     for rec in records:
         text = (project / rec).read_text(encoding="utf-8", errors="replace")
-        approver = parse_frontmatter(text).get("approver")
+        fm = parse_frontmatter(text)
+        approver = fm.get("approver")
         if not (isinstance(approver, dict) and str(approver.get("name") or "").strip()):
             ev["records_without_approver"].append(rec)
+        # What made the edit, and from which published bytes (gate 0.12, ADR 0077).
+        problems = tool.provenance_problems(fm.get("made_by"), entries)
+        if problems:
+            ev["records_without_provenance"][rec] = problems
         covered.update(frontmatter_list(text, "artifacts"))
     ev["uncovered"] = sorted(g for g in governed if g not in covered)
-    if ev["uncovered"] or ev["records_without_approver"]:
+    if ev["uncovered"] or ev["records_without_approver"] or ev["records_without_provenance"]:
         return "fail", ev
     return "pass", ev
 

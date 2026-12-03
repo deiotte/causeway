@@ -183,6 +183,7 @@ VENDORED=(
   "rules/dependencies.md"
   "rules/inference.md"
   "rules/agent-workspace.md"
+  "rules/modeling.md"
   # The consumer-facing drift check itself. sync.sh has printed "Add
   # check-drift.sh to CI" since v1.0 and never shipped the script, so the
   # instruction could only be followed by someone who also had a clone of the

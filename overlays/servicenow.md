@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Overlay** | `overlays/servicenow` · machine-readable projection in `servicenow.json` |
-| **Version** | 1.21 |
-| **Ratified against** | Decision Spine v0.9 · Gate configuration v0.11 · Build DNA v2.0 |
+| **Version** | 1.22 |
+| **Ratified against** | Decision Spine v0.9 · Gate configuration v0.12 · Build DNA v2.0 |
 | **Reconciled at** | Causeway 3.0.0. History, not a currency claim — the row above is what CI enforces. |
 | **Applies to** | Development, configuration, and integration work delivered on a ServiceNow instance |
 | **Governs** | Nothing. Causeway core governs. See `overlays/README.md`. |
@@ -45,6 +45,15 @@
 > What 1.2 adds is `overlays/servicenow.json`: the same overlay, machine-readable.
 > §1 also now states the posture the rest of the document has always assumed and
 > never wrote down. Both exist for the same reason — see below.
+
+> ## Ratified again at 1.22
+>
+> **Gate configuration moved to 0.12** (ADR 0077): `model-change-record` moves to
+> engine contract 2, because a change record must now say what made the edit
+> (`made_by`), and for an AI edit which published baseline it started from. Its
+> inputs and cells are unchanged. **No row moved.** The record still lives in the
+> app repository, not on the instance: a ServiceNow change request does not say
+> what made an edit to a model.
 
 > ## Ratified again at 1.21
 >

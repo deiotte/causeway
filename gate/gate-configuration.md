@@ -1,6 +1,6 @@
 # Causeway Gate Configuration
 
-**Version:** 0.11
+**Version:** 0.12
 **Depends on:** Decision Spine v0.9 (gate profiles G0–G3, criticality class, † rows,
 adoption horizon)
 **Implements in:** any conforming engine — see §11 for the engine contract
@@ -504,6 +504,14 @@ These two checks are what make that more than a convention. ADR 0074.
   record edited in a later pull request does not cover an edit made in an earlier
   one: the record and the change land in one commit, or the record is a story told
   afterwards.
+- **From v0.12 (engine contract 2) the record also says what made the edit**, in a
+  `made_by` block: `kind` is `person`, `tool` or `ai`; a tool names itself in
+  `agent`; an AI edit names the `agent`, the `model` version, the `task` it was
+  given, and `started_from`, the published baseline it began from, which must be
+  the latest. An AI's edit is not deterministic; what it started from, what it was
+  asked and who approved the result can be, and this is where they are written
+  down. An edit begun from a superseded baseline is a finding, because it is the
+  failure the version of record exists to catch. ADR 0077.
 - **`baseline-signed` reads the register and every manifest it names**: digest,
   ID, date and predecessor against the register line, each line superseding the one
   before, each named change record still present, and each manifest's SSH
@@ -892,7 +900,8 @@ first `if`.
     what fired: a change record missing for a real model edit is the finding the
     check exists for; one missing for a reformat or an export that only moved a
     timestamp says the governed globs or the export need tightening first. §10 item
-    16.
+    16. v0.12 moves `model-change-record` to engine contract 2 (the `made_by`
+    block) without changing its cells: it still warns everywhere.
 13. **Run `trace-closure` warn-only** (v0.11). It is `not_applicable` until a
     repository's SysML v2 text declares a requirement with a short name. After one
     cycle, decide promotion from what fired: an unverified requirement nobody had
@@ -1122,6 +1131,15 @@ checked. See ADR 0025.
     it for a cycle and its findings have been compared with what the program's
     systems engineers believe is open. Opened in gate configuration v0.11 by ADR
     0075.
+
+18. **What makes a model edit trustworthy is half checked.** v0.12 checks that a
+    change record says what made the edit and from which baseline. Three things
+    stay outside the gate. A derived output rebuilding byte for byte is
+    `baseline.py reproduce`, a tool a project runs in CI: making it a check means
+    an engine that executes repository commands, which waits on a warn cycle. A
+    canonical text form, so a reformat is not a change, and a parse check with a
+    conforming SysML v2 parser both wait on knowing which modeling tool a program
+    uses. Opened in gate configuration v0.12 by ADR 0077.
 
 **Closed in v0.4: `spine.version` drift.** Item 4 through v0.3, carried unratified
 since Decision Spine v0.4. The standing recommendation — forced at the next TA

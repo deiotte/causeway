@@ -110,6 +110,7 @@ ARCHIVE_FILES=(
   "rules/dependencies.md"
   "rules/inference.md"
   "rules/agent-workspace.md"
+  "rules/modeling.md"
   "templates/adr-template.md"
   "templates/adr-waiver-template.md"
   "templates/adr-retroactive-template.md"

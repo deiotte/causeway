@@ -9,6 +9,8 @@
   "artifacts": [
     "models/**/*.sysml"
   ],
+  "$derived": "Optional. Files generated from the model (exports, reports, documents), each with the command that rebuilds it as a list of arguments, never a shell string. tools/baseline.py reproduce reruns each and compares the bytes. ADR 0077.",
+  "derived": [],
   "change_records": "changes",
   "allowed_signers": "baselines/allowed-signers"
 }
