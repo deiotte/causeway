@@ -31,8 +31,26 @@ at the time, because none were.
 
 For the next minor release, since it now adds capability. Gate configuration
 moves to 0.11 for three new checks that warn everywhere (ADRs 0074 and 0075); no
-existing check, verdict, input class, profile cell or spine row moves. The spine
-stays at 0.8 and Build DNA at 2.0.
+existing check, verdict, input class or profile cell moves. The Decision Spine
+moves to 0.9 for one new section that only a system declaring an engineering model
+owes (ADR 0076); no existing row moves. Build DNA stays at 2.0.
+
+### The spine asks the design questions behind a model (ADR 0076)
+
+Decision Spine 0.9 adds **SA-10, Engineering Models & Digital Thread**: ten rows
+on what the governed model consists of, its source of truth (one-way), language and
+version, interchange format, requirement IDs, baseline cadence and signer, who
+approves a change, verification method, the model's marking, and its disposition at
+retirement.
+
+- **Conditional.** The rows are marked `◇` and owed only when the repository
+  commits `baselines/governed.json`. A system without one owes nothing new, not even
+  a coverage ADR, and its counts stay 23 / 89 / 94. `gate/profiles.json` gains
+  `conditional_rows`; the closure checks and the adoption horizon read it.
+- **Four references ratified:** EIA-649C, DoDI 5000.97, ISO/IEC/IEEE 15288 and OMG
+  SysML v2 with the Systems Modeling API. NIST SP 800-53 now also feeds SA-10.6.
+- **The ServiceNow overlay is ratified again at 1.21**: all ten rows `P`, nothing
+  existing moved.
 
 ### A requirement is followed through the model by its short name (ADR 0075)
 

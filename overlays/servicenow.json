@@ -3,9 +3,9 @@
   "$authority": "No gate check reads this file. An overlay may not change what any check does (overlays/README.md, containment rules), and publishing dispositions in JSON does not make them gate input. This exists so an engine, a register scaffold or a dashboard can consume the mapping without parsing markdown.",
   "schema_version": "1.0",
   "overlay": "servicenow",
-  "overlay_version": "1.20",
+  "overlay_version": "1.21",
   "ratified_against": {
-    "spine": "0.8",
+    "spine": "0.9",
     "gate_config": "0.11",
     "build_dna": "2.0"
   },
@@ -13,8 +13,8 @@
   "counts": {
     "inherited": 11,
     "shared": 39,
-    "project_answered": 44,
-    "total": 94
+    "project_answered": 54,
+    "total": 104
   },
   "dispositions": {
     "SA-1.1": {
@@ -580,6 +580,66 @@
       "named_approver": false,
       "platform_vocabulary": false,
       "note": "The app repository, not the instance."
+    },
+    "SA-10.1": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "Conditional: owed only when the app repository declares an engineering model in `baselines/governed.json`. The instance holds none, so nearly every app owes nothing here. Where one is declared, name what the governed model consists of."
+    },
+    "SA-10.2": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "One-way. The instance is not a modeling repository. A requirement or CI record in a ServiceNow table is not the model's source of truth; if the program's model lives elsewhere, name where."
+    },
+    "SA-10.3": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": null
+    },
+    "SA-10.4": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": null
+    },
+    "SA-10.5": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "A ServiceNow record number is a ticket ID, not a requirement's short name. Mirror it into the model as text if both must be cited."
+    },
+    "SA-10.6": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "An update set's sys_id and a Store app's version are identifiers, not a signature over the bytes. Baselines live in the app repository."
+    },
+    "SA-10.7": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "A ServiceNow change request can carry the CCB's approval, but the change record this row's evidence names is committed beside the change."
+    },
+    "SA-10.8": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "ATF tests verify the app, not the requirements in an engineering model, unless the model's verification cases name them."
+    },
+    "SA-10.9": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "Inherits SA-1.8's approver."
+    },
+    "SA-10.10": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "Alongside SA-9.4. The instance holds nothing of the model to dispose of."
     }
   },
   "one_way_vocabulary": {

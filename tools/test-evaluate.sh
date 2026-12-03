@@ -670,6 +670,19 @@ echo '{ "exclusions": [ { "check": "trace-closure", "requirements": ["NoSuch"], 
 [ "$(tc "['verdict']")" = advisory ] && grep -q NoSuch <<<"$(tc "['evidence']['dangling']")" \
   && ok "trace-closure: a verify naming no requirement is a finding no exclusion covers" || bad "trace dangling" "$(tc "")"
 
+# Conditional spine rows (◇): SA-10 is owed only when the repository declares an
+# engineering model in baselines/governed.json (spine v0.9, ADR 0076).
+ow() { "${EVAL[@]}" "$T" --date 2026-11-17 --json > "$WORK/ow.json" || true; jq_ "$WORK/ow.json" "d['checks']['oneway-closure']['evidence']$1"; }
+n_without="$(ow "['rows_in_scope']")"
+grep -q "SA-10" <<<"$(ow "['open_rows']")" && sa10_without=yes || sa10_without=no
+mkdir -p "$T/baselines"; cp "$STANDARD_DIR/templates/baselines-governed.json" "$T/baselines/governed.json"
+n_with="$(ow "['rows_in_scope']")"
+[ "$sa10_without" = no ] && [ "$n_with" = "$((n_without + 1))" ] \
+  && grep -q "SA-10.2" <<<"$(ow "['open_rows'] + d['checks']['oneway-closure']['evidence'].get('rows_in_adoption', [])")" \
+  && ok "conditional rows: SA-10.2 is owed only once the repository declares an engineering model" \
+  || bad "conditional rows" "without: $n_without, with: $n_with"
+rm -rf "${T:?}/baselines"
+
 rm "$P/system.json"
 "${EVAL[@]}" "$P" --date 2026-11-17 >/dev/null 2>&1 && rc=0 || rc=$?
 [ "$rc" = 4 ] && ok "no system.json is a configuration error, exit 4" \

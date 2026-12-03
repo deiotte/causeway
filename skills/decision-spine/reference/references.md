@@ -8,7 +8,7 @@ References are attached at **section level**, not row level. Row-level pointers
 would be roughly ninety citations to maintain against editions that move; the
 gain in precision does not pay for the maintenance.
 
-All twenty-two entries below are ratified as of v0.6. No section carries a gap.
+All twenty-six entries below are ratified as of v0.9. No section carries a gap.
 The count is of table rows; a few entries carry more than one document.
 
 ### Architecture and design
@@ -38,7 +38,7 @@ The count is of table rows; a few entries carry more than one document.
 | Resource | Feeds | Use for |
 |---|---|---|
 | **NIST SP 800-207** | SA-5.2–5.3, SA-5.10 | Zero Trust: policy engine, PDP, PEP. |
-| **NIST SP 800-37 · SP 800-53** | SA-5.9–5.10 | Control allocation, inheritance, common-control providers, boundary definition. |
+| **NIST SP 800-37 · SP 800-53** | SA-5.9–5.10, SA-10.6 | Control allocation, inheritance, common-control providers, boundary definition. CM-2, CM-3 and SI-7 for a model's baseline configuration and its integrity. |
 | **NIST SP 800-161r1** | SA-5.8, SA-5.14 | Cyber supply chain risk management. The source behind treating a package registry as a supplier rather than as infrastructure. |
 | **SLSA** (Supply-chain Levels for Software Artifacts) | SA-5.8, SA-5.14, SA-8.8 | Build provenance and integrity levels. The vocabulary for what an attestation actually asserts. |
 | **DoD CIO cATO memo (Feb 2022) · OSCAL spec** | SA-5.11, SA-5.13 | The precedent Tactical Authorization rests on, and the evidence format. |
@@ -48,3 +48,11 @@ The count is of table rows; a few entries carry more than one document.
 | **NIST AI RMF** (AI 100-1) · **Generative AI Profile** (AI 600-1) | SA-5.15, SA-5.16 | Govern / map / measure / manage. The source behind putting a named human on inference egress rather than leaving it to engineering discretion. |
 | **NIST SP 800-122** | SA-2.12, SA-5.16 | PII confidentiality, de-identification, and what "removed" has to mean to count. |
 
+### Systems engineering and configuration management
+
+| Resource | Feeds | Use for |
+|---|---|---|
+| **EIA-649C** (SAE, Configuration Management Standard) | SA-10.6–10.7 | The four configuration-management functions: identification, change control, status accounting, audit. The source behind a baseline and a change record being two different things. |
+| **DoDI 5000.97** (Digital Engineering) | SA-10 | Digital models as the authoritative source of truth across the life cycle. The policy behind SA-10.1 and SA-10.2 being asked at all. |
+| **ISO/IEC/IEEE 15288** | SA-10.8 | System life cycle processes. Verification as its own technical process, and the method vocabulary SA-10.8 answers in. |
+| **OMG SysML v2** · **Systems Modeling API and Services** | SA-10.3–10.5 | The language, its textual notation, short names as stable identifiers, and the standard API for moving a model between tools. |

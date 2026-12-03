@@ -104,13 +104,23 @@ def load_standard(root: Path) -> dict:
     tables = spine.split("## SA-1 · ", 1)
     tables = tables[1].split("## The one-way doors", 1)[0] if len(tables) > 1 else ""
     row_re = re.compile(
-        r"^\|\s*(SA-\d+\.\d+)\s*(†)?\s*\|[^|]*\|[^|]*\|\s*([YN])\s*\|\s*(C1(?:[–-]C[23])?)\s*\|",
+        r"^\|\s*(SA-\d+\.\d+)\s*(†)?\s*\|[^|]*\|[^|]*\|\s*([YN])\s*\|\s*(C1(?:[–-]C[23])?)\s*(◇)?\s*\|",
         re.MULTILINE)
+    # A ◇ row is conditional (spine v0.9): owed only when the condition
+    # profiles.json names for it holds. SA-10's is a declared engineering model.
+    conditions = {}
+    for cond in profiles.get("conditional_rows", {}).get("conditions", []):
+        for r in cond.get("rows", []):
+            conditions[r] = cond
     rows = {}
-    for rid, dagger, one_way, applies in row_re.findall(tables):
+    for rid, dagger, one_way, applies, diamond in row_re.findall(tables):
         top = {"C1": 1, "C1–C2": 2, "C1-C2": 2, "C1–C3": 3, "C1-C3": 3}[applies]
+        if bool(diamond) != (rid in conditions):
+            raise ConfigError(f"spine row {rid} and profiles.json conditional_rows disagree "
+                              "about whether it is conditional")
         rows[rid] = {"one_way": one_way == "Y", "named": bool(dagger),
-                     "short_form": top == 3, "applies_to": top}
+                     "short_form": top == 3, "applies_to": top,
+                     "condition": conditions[rid]["id"] if diamond else None}
     if not rows:
         raise ConfigError("the vendored Decision Spine has no row table this file can read")
     return {
@@ -456,11 +466,24 @@ def adoption(ctx):
     return "ok", deadlines
 
 
+def condition_holds(ctx, meta) -> bool:
+    """A conditional (◇) row is owed only when its condition holds. The one
+    condition so far, engineering-model, holds when the repository commits
+    baselines/governed.json: read from the tree, never asserted. ADR 0076."""
+    cond = meta.get("condition")
+    if not cond:
+        return True
+    if cond == "engineering-model":
+        return (ctx["project"] / "baselines" / "governed.json").is_file()
+    return True   # an unknown condition is owed: the strict default
+
+
 def closure(ctx, selector):
     std = ctx["std"]
     if ctx["unreadable"]:
         return "error", {"unreadable_adrs": ctx["unreadable"]}
-    in_scope = sorted(r for r, meta in std["rows"].items() if selector(meta))
+    in_scope = sorted(r for r, meta in std["rows"].items()
+                      if selector(meta) and condition_holds(ctx, meta))
     closed = set()
     for a in ctx["adrs"]:
         if a.get("status") == "Accepted":
@@ -507,7 +530,8 @@ def check_adoption_horizon(ctx):
     today, horizon = ctx["today"], 60
     pending = sorted(r for r, d in deadlines.items()
                      if d >= today and r not in closed and r not in waived
-                     and ctx["std"]["rows"].get(r, {}).get("applies_to", 0) >= order)
+                     and ctx["std"]["rows"].get(r, {}).get("applies_to", 0) >= order
+                     and condition_holds(ctx, ctx["std"]["rows"].get(r, {})))
     expiring = [r for r in pending if (deadlines[r] - today).days <= horizon]
     ev = {"rows_in_adoption": pending, "adoption_expiring_60d": len(expiring),
           "expiring_rows": expiring, "horizon_days": horizon}

@@ -946,10 +946,21 @@ _spine_tables = spine.split("## SA-1 · ", 1)
 _spine_tables = (_spine_tables[1].split("## The one-way doors", 1)[0]
                  if len(_spine_tables) > 1 else "")
 APPLIES_COL = re.compile(
-    r"^\|\s*SA-\d+\.\d+\s*(?:†\s*)?\|[^|]*\|[^|]*\|\s*[YN]\s*\|\s*(C1(?:[–-]C[23])?)\s*\|",
+    r"^\|\s*SA-\d+\.\d+\s*(?:†\s*)?\|[^|]*\|[^|]*\|\s*[YN]\s*\|\s*(C1(?:[–-]C[23])?)\s*(?:◇\s*)?\|",
     re.MULTILINE)
 n_short_form = sum(1 for a in APPLIES_COL.findall(_spine_tables)
                    if a in ("C1–C3", "C1-C3"))
+
+# Conditional rows (◇, spine v0.9, ADR 0076) are owed only when the condition
+# profiles.json names holds. The table marks them and profiles.json lists them for
+# an engine; a row in one and not the other is a row the gate scopes wrongly.
+_diamond = set(re.findall(r"^\|\s*(SA-\d+\.\d+)\s*(?:†\s*)?\|[^|\n]*\|[^|\n]*\|\s*[YN]\s*\|\s*C1(?:[–-]C[23])?\s*◇\s*\|",
+                          _spine_tables, re.MULTILINE))
+_cond_rows = {r for c in profiles.get("conditional_rows", {}).get("conditions", [])
+              for r in c.get("rows", [])}
+check("spine ◇ rows match profiles.json conditional_rows",
+      _diamond == _cond_rows,
+      f"spine.md marks {sorted(_diamond)}; profiles.json lists {sorted(_cond_rows)}")
 
 repo_class_checks = [c["id"] for c in checks["checks"]
                      if any(i.startswith("repo-") for i in c.get("inputs", []))]
