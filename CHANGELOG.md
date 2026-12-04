@@ -27,9 +27,10 @@ at the time, because none were.
 
 ---
 
-## Unreleased
+## v3.2.0 — 2026-12-04
 
-For the next minor release, since it now adds capability. Gate configuration
+A minor release, since it adds capability: the version of record and digital
+thread for engineering models (ADRs 0073 to 0077). Gate configuration
 moves to 0.12: three new checks that warn everywhere (ADRs 0074 and 0075), and
 `model-change-record` at engine contract 2 (ADR 0077); no input class, verdict or
 profile cell moves. The Decision Spine
