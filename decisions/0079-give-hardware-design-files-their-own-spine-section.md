@@ -72,7 +72,12 @@ cannot be merged, and the physical configuration audit.
   signal-flow or network diagram shows physical devices and the information
   flowing between them. Its configuration questions are hardware ones: drawing
   number, revision, release, the equipment list and cable schedule, effectivity
-  by site, and whether the installation matches the drawing. Its logical flow is
+  by site, and whether the installation matches the drawing. The example also
+  showed three things the first draft of the rows missed: a multi-sheet set with a
+  revision status per sheet, off-page references to other drawings (a fiber run
+  arriving "from matrix switch output 9" on another sheet), and a list of
+  materials whose bought devices carry a manufacturer part number or NSN rather
+  than a number the program issues. SA-11.3, 11.4 and 11.10 carry them. Its logical flow is
   not a SysML model and has no modeling language to pin.
 - **The link between the two is the useful part.** A part that implements a block
   in the architecture model, or meets a requirement, is the digital thread for

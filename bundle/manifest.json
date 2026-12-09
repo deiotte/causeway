@@ -7,7 +7,7 @@
     "spine_version": "0.10",
     "gate_config_version": "0.12"
   },
-  "digest": "sha256:e79f8c0383ab834f128cc3e3eee42ab6b2807eb2e7ffa2e9f131c57984c2778a",
+  "digest": "sha256:c892a5f22a2ba68c1c9d094915eabae258990d927dccc32caa84baa034e5face",
   "digest_algorithm": "sha256-of-sorted-file-digest-lines",
   "files": [
     { "path": "AGENTS.md", "sha256": "4c6e78c9ad7e7d7bc5916745baaaea0f884216d5a2c1f7da42e7bb969e0a5b73" },
@@ -48,7 +48,7 @@
     { "path": "skills/decision-spine/reference/managed-policy.md", "sha256": "916023d5e1ae5236fce86180aa4e1aa56a4ac49f07c48849c544d675c4b0488b" },
     { "path": "skills/decision-spine/reference/placement.md", "sha256": "b46fde43dc48fc920ec3a0a7610c5602fdfa88883e980b78ecbb967ddbea6e7b" },
     { "path": "skills/decision-spine/reference/references.md", "sha256": "ce8805ccb110adf43a4f32ffdd0923728fb346adaac9ee450d02f342308bf203" },
-    { "path": "skills/decision-spine/reference/spine.md", "sha256": "2e1d559b2f51269c2d12b877307e952ff5f1f8adbcd1c2bf70d9a8c23adee7c3" },
+    { "path": "skills/decision-spine/reference/spine.md", "sha256": "f20b322e926dfc33a302b81d117e46edbf10882b0380c15b686835664cda0bb1" },
     { "path": "skills/decision-spine/reference/writing-an-adr.md", "sha256": "6a90832e5c93f16302e16d17bd760fdccdb42782e382d8faed1ab0d3c24506d0" },
     { "path": "skills/field-note/SKILL.md", "sha256": "a606b713522330becd2afb335c9b863a215990f52f9c67c7eca497fd6cea3d25" },
     { "path": "skills/survey/SKILL.md", "sha256": "658e559cdca900adc4ec789ee8933274d5d8c28b7a65707fe4df63d8c3945c7c" },
