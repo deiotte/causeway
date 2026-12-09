@@ -262,6 +262,15 @@ check("README's trial installs the version in VERSION",
       trial_versions == {version},
       f"README downloads {sorted(trial_versions)}, VERSION is {version}")
 
+# The website install offers the same version, and the quickstart that walks it
+# names that version on screen. Same failure as above, one door over. ADR 0078.
+wf_default = re.findall(r'^\s+default:\s*"([0-9.]+)"', read("templates/causeway-workflow.yml"), re.M)
+check("the install workflow offers the version in VERSION",
+      wf_default == [version], f"workflow default {wf_default}, VERSION is {version}")
+qs_versions = set(re.findall(r"\bv?(\d+\.\d+\.\d+)\b", read("docs/quickstart.md")))
+check("the quickstart names only the version in VERSION",
+      qs_versions == {version}, f"quickstart names {sorted(qs_versions)}, VERSION is {version}")
+
 
 # ── 8. Spine counts tie to the table ────────────────────────────────────────
 

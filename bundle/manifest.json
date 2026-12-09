@@ -7,7 +7,7 @@
     "spine_version": "0.9",
     "gate_config_version": "0.12"
   },
-  "digest": "sha256:7a85f6eb0f97fc5e37ea38c9f688bbd6c54a5d3e67a909f9aa0b126dbc45a343",
+  "digest": "sha256:c229d50c3ffa3b9d0c1367cde630cf555da9b6568eedd6190ab7bb947d305844",
   "digest_algorithm": "sha256-of-sorted-file-digest-lines",
   "files": [
     { "path": "AGENTS.md", "sha256": "4c6e78c9ad7e7d7bc5916745baaaea0f884216d5a2c1f7da42e7bb969e0a5b73" },
@@ -66,7 +66,7 @@
     { "path": "tools/baseline.py", "sha256": "1ba7c69b9251cc815466015b780a60eb0d0f370b95427c647f486a40a322cc11" },
     { "path": "tools/check-drift.sh", "sha256": "d787ad5df079693a35a44a7cad28b133b524a53aeddca354e99e0be59635b75f" },
     { "path": "tools/check-register.py", "sha256": "fb7aa90171163f52c86eea536e33ca9df38962fe2b1731e0e822f07948074870" },
-    { "path": "tools/doctor.sh", "sha256": "9fe0d77562eee8f054bd20113844355b025840f40de64c10485faa12d51c1b4f" },
+    { "path": "tools/doctor.sh", "sha256": "e96a1d59dcfc5ddbd7a1ae55561ad66893373910b175ec80795f8d1d494256b5" },
     { "path": "tools/evaluate.py", "sha256": "fa48d1e5657beb84dadaa8e1533e7ff55f913621008d785146cbdfc81b3243d6" },
     { "path": "tools/field-notes.sh", "sha256": "483ac26d781815d43ad66a1b4e21737ab69f74461f2bd51601588f4551f2af16" },
     { "path": "tools/impact.sh", "sha256": "f48fb8ca086f97cd686886f738abdbe739ac4d97cdf59219c5a61889520c0f35" },

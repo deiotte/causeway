@@ -722,6 +722,11 @@ fi
 # is not a finding, and it never changes doctor's exit status.
 
 COV_STATE="not-measured"; COV_LINE="not measured — tools/evaluate.py or python3 is not available here"
+# A fresh install has both and no system.json, and blaming python3 for that sent
+# a first-time adopter looking for an interpreter that was installed all along.
+if command -v python3 >/dev/null 2>&1 && [ -f tools/evaluate.py ] && [ ! -f system.json ]; then
+  COV_LINE="not measured yet — coverage is counted against a profile, and the profile comes from system.json (placement, above)"
+fi
 COV_JSON='{ "state": "not-measured" }'
 if command -v python3 >/dev/null 2>&1 && [ -f tools/evaluate.py ] && [ -f system.json ]; then
   cov="$(python3 -I tools/evaluate.py . --json --advisory 2>/dev/null | python3 -c '

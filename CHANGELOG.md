@@ -27,6 +27,29 @@ at the time, because none were.
 
 ---
 
+## Unreleased
+
+For the next patch or minor release. Nothing anyone owes changes: no gate check,
+verdict, input contract, profile cell or spine row moves. Gate configuration
+stays at 0.12, the spine at 0.9, and Build DNA at 2.0.
+
+### Adopt from the GitHub website, then hand it to your coding agent (ADR 0078)
+
+- **`docs/quickstart.md`** is the new front door, linked first from the README:
+  install in the GitHub website, point any coding agent at it with one prompt,
+  and start the first feature with a Survey. No terminal, no git on your machine.
+- **`templates/causeway-workflow.yml`**, pasted into
+  `.github/workflows/causeway.yml`, installs a signed release onto a
+  `causeway-v<version>` branch from **Actions > Run workflow**, and checks drift
+  and the release signature on every pull request after that.
+- **Doctor** now says coverage is not measured because there is no `system.json`
+  yet, instead of blaming a missing `python3`.
+- **README:** the trial no longer ends in an expected-but-unexplained
+  `evaluate.py` error.
+- **`docs/demo-video-script.md`**: the recording script for the adoption video.
+
+---
+
 ## v3.2.0 — 2026-12-04
 
 A minor release, since it adds capability: the version of record and digital
