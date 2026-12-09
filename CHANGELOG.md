@@ -37,7 +37,8 @@ configuration stays at 0.12 and Build DNA at 2.0.
 ### A CAD file is not an engineering model: hardware gets SA-11 (ADR 0079)
 
 - **SA-11, Hardware Design & Configuration**: thirteen rows for a project whose
-  design lives in parts, assemblies, drawings and their neutral exports. Source of
+  design lives in parts, assemblies and drawings, or in system drawings (wiring,
+  interconnect, rack, signal-flow and network diagrams), and their neutral exports. Source of
   truth and part numbering are one-way. The rest: revision and release state,
   neutral format, bill of materials, large files and locking, change orders,
   effectivity, the trace to what a part implements, first article or physical

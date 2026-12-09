@@ -6,8 +6,10 @@
 design layer and the process layer touch.
 
 **Changes from v0.9:** SA-11 added — *Hardware Design & Configuration*, thirteen
-rows for a system whose design is held in hardware design files (parts,
-assemblies, drawings and the neutral exports made from them): what they consist
+rows for a system whose design is held in hardware design files: parts,
+assemblies and drawings, system drawings that show how physical devices connect
+and what flows between them (wiring, interconnect, rack, signal-flow and network
+diagrams), and the neutral exports made from them. The rows ask what they consist
 of, where their source of truth lives, how each item is numbered, how a revision
 and its release state are marked, the neutral format, the bill of materials, where
 large files live and whether they are locked, who approves a change, effectivity,
@@ -581,8 +583,10 @@ ungoverned, which is the larger finding.
 "Model" here is an engineering model of the system: what the system is and how its
 parts relate. A machine-learning model the system runs is SA-5.15 and SA-5.16.
 **A hardware design file is not an engineering model in this section's sense.** A
-part, an assembly, a drawing or a neutral export of one describes the physical
-shape of an item, and SA-11 asks its questions. A project that governs only design
+part, an assembly, a drawing or a neutral export of one describes a physical item,
+and so does a system drawing (wiring, interconnect, rack, signal flow, network)
+that shows physical devices and the information flowing between them. SA-11 asks
+their questions. A project that governs only design
 files says so in `governed.json` (`"governs": ["hardware-design"]`) and owes SA-11
 instead of SA-10; one that governs both owes both. ADR 0079.
 
@@ -620,10 +624,21 @@ answers to one inquiry.
 
 ## SA-11 · Hardware Design & Configuration
 
-For a system whose physical design lives in hardware design files: parts,
-assemblies and drawings, and the neutral exports made from them. SA-10 asks about
-the model of what the system is; this section asks about the definition of what
-gets built.
+For a system whose physical design lives in hardware design files, of two kinds:
+
+- **Item design**: parts, assemblies and their drawings, which define something
+  to be made.
+- **System drawings**: wiring, interconnect, cabling, rack elevation, signal-flow
+  and network diagrams, which show which physical devices a system uses, how they
+  connect and what flows between them. Most of the devices are bought, not made.
+  A system drawing often shows logical information flow over the physical
+  connections, and it is still a design file here. It defines what gets
+  installed.
+
+Both kinds have neutral exports, and both are covered. SA-10 asks about the model
+of what the system is. This section asks about the definition of what gets built
+or installed. Where a program holds both, SA-11.10 is where a drawing points at
+the model element or interface it realizes.
 
 **Applies when the system declares hardware design files** (`◇`): its
 `baselines/governed.json` lists `hardware-design` in `governs`. Absent that, these
@@ -637,17 +652,17 @@ beside each change (ADRs 0073 and 0077).
 
 | ID | Decision | Answer set | One-way | Applies | Evidence |
 |---|---|---|---|---|---|
-| SA-11.1 | What do the governed design files consist of? | Text-defined geometry / tool-native parts, assemblies and drawings with committed neutral exports / exports only, from a vault or PLM system — and which paths | N | C1–C2 ◇ | `baselines/governed.json` `artifacts` |
+| SA-11.1 | What do the governed design files consist of? | Text-defined geometry / tool-native parts, assemblies and drawings with committed neutral exports / system drawings (wiring, interconnect, rack, signal flow, network) with committed exports / exports only, from a vault or PLM system — and which paths | N | C1–C2 ◇ | `baselines/governed.json` `artifacts` |
 | SA-11.2 | Where is the design's source of truth? | Files in git / a PDM vault with committed exports / a PLM system with committed exports | Y | C1–C2 ◇ | `governed.json` `source_of_truth`, and the ADR |
-| SA-11.3 | How is each item identified? | Non-significant part numbers / significant (coded) part numbers / numbers the tool assigns — and who issues them | Y | C1–C2 ◇ | Numbering scheme in the ADR; the number on each governed file and in each change record |
+| SA-11.3 | How is each item and drawing identified? | Non-significant part numbers / significant (coded) part numbers / numbers the tool assigns / a drawing-number scheme for system drawings — and who issues them | Y | C1–C2 ◇ | Numbering scheme in the ADR; the number on each governed file and in each change record |
 | SA-11.4 | How does an item mark its revision and release state, and what makes a revision released? | Revision letters / numbers / dash numbers + work in progress, in review, released, obsolete; released means in a signed baseline, and who signs | N | C1–C2 ◇ | Scheme in the ADR; each released revision listed in `baselines/PUBLISHED`; `baseline-signed` receipt |
-| SA-11.5 | In what neutral format does the design leave its authoring tool? | STEP AP242 / STEP AP203 or AP214 / IGES / JT / text-defined source is itself neutral / native only — and drawings as PDF or model-based definition | N | C1–C2 ◇ | Format named; a deterministic export proven, or a declared comparison with its reason |
-| SA-11.6 | Where is the product structure (bill of materials) held? | Assembly structure in the design tool / a BOM file under version control / a PLM engineering BOM — and whether a manufacturing BOM is governed apart from it | N | C1–C2 ◇ | The BOM's path or system; a BOM change carries a change record |
+| SA-11.5 | In what neutral format does the design leave its authoring tool? | STEP AP242 / STEP AP203 or AP214 / IGES / JT / DXF for 2D drawings / text-defined source is itself neutral / native only — and drawings as PDF or model-based definition | N | C1–C2 ◇ | Format named; a deterministic export proven, or a declared comparison with its reason |
+| SA-11.6 | Where is the product structure (bill of materials) held? | Assembly structure in the design tool / a BOM file under version control / a PLM engineering BOM / for a system drawing, an equipment list and a cable or port schedule — and whether a manufacturing BOM is governed apart from it | N | C1–C2 ◇ | The BOM, equipment list or schedule's path or system; a change to it carries a change record |
 | SA-11.7 | Where do large and unmergeable files live, and is one locked while someone edits it? | In git / Git LFS / a PDM vault with committed exports + locking or none | N | C1–C2 ◇ | Storage and lock policy in the ADR |
 | SA-11.8 | Who approves a design change, and what record does it leave? | Engineering change order through a configuration control board: named chair and members / single approver | N | C1–C2 ◇ | CCB charter; change order numbers and approvers in `changes/` |
-| SA-11.9 | Which built units does a released change apply to? | By serial number / by date / by lot / none yet (prototypes only) | N | C1–C2 ◇ | Effectivity in each change record |
-| SA-11.10 | How is a design item traced to what it implements and to the requirements it meets, and how is each verified? | An SA-10 model element by short name / a requirement ID in a governed requirements file / a named external requirements tool — with test, analysis, inspection or demonstration per requirement | N | C1–C2 ◇ | Trace citations; `tools/trace.py` report where SysML text exists |
-| SA-11.11 | How is a built item checked against its released baseline? | First article inspection / physical configuration audit per lot or per unit / none (prototypes only, said so) | N | C1–C2 ◇ | Inspection or audit reports that cite the baseline ID |
+| SA-11.9 | Which built units does a released change apply to? | By serial number / by date / by lot / by site or installation / none yet (prototypes only) | N | C1–C2 ◇ | Effectivity in each change record |
+| SA-11.10 | How is a design item traced to what it implements and to the requirements it meets, and how is each verified? | An SA-10 model element or interface by short name / an SA-4 network decision / a requirement ID in a governed requirements file / a named external requirements tool — with test, analysis, inspection or demonstration per requirement | N | C1–C2 ◇ | Trace citations; `tools/trace.py` report where SysML text exists |
+| SA-11.11 | How is a built item checked against its released baseline? | First article inspection / physical configuration audit per lot or per unit / as-built survey or walkdown of an installation / none (prototypes only, said so) | N | C1–C2 ◇ | Inspection, audit or as-built reports that cite the baseline ID |
 | SA-11.12 | What marking does the design data carry? | Uncontrolled / proprietary / CUI / export-controlled (ITAR, EAR) / classified level — and the distribution statement | N | C1–C2 ◇ | Marking on the governed files and drawings; consistent with SA-1.8 |
 | SA-11.13 | When the item or the system retires, what happens to its design data? | Archive with the final signed baseline / transfer to sustainment or a supplier / destroy + verification | N | C1–C2 ◇ | Disposition plan, alongside SA-9.4 |
 
@@ -663,7 +678,9 @@ renumbered from here.
 
 **SA-11.12 has no approver of its own.** It inherits SA-1.8's, for the reason
 SA-10.9 does. Export-controlled technical data is the common case for this section
-rather than the exception, which is why the row exists at all.
+rather than the exception, which is why the row exists at all. A system drawing
+can be sensitive by itself: a network or wiring diagram that shows topology, device
+names and addresses tells an attacker where to look, whatever the devices are.
 
 **References:** EIA-649C (SA-11.3–11.4, 11.8–11.9, 11.11 — identification, change control, effectivity, audit) · ISO 10303-242, STEP AP242 (SA-11.5 — the managed model-based 3D engineering exchange format) · ASME Y14.100, Y14.35 and Y14.41 (SA-11.3–11.5 — drawing practice, revision of drawings, digital product definition) · MIL-STD-31000 (SA-11.1, SA-11.12 — the technical data package and its markings) · SAE AS9102 (SA-11.11 — first article inspection) · ITAR and EAR (SA-11.12 — export-controlled technical data)
 

@@ -66,6 +66,14 @@ cannot be merged, and the physical configuration audit.
   files are governed; it did not say what they are.
 - **Causeway stays tool-neutral.** No vendor, geometry kernel or file format can
   be required. Where an answer is tool-specific the project names its tool.
+- **Programs that build information systems govern system drawings, not part
+  geometry** (the maintainer, project thread, 2026-12-09, with an example AutoCAD
+  wiring diagram for a room's audio system). A wiring, interconnect, rack,
+  signal-flow or network diagram shows physical devices and the information
+  flowing between them. Its configuration questions are hardware ones: drawing
+  number, revision, release, the equipment list and cable schedule, effectivity
+  by site, and whether the installation matches the drawing. Its logical flow is
+  not a SysML model and has no modeling language to pin.
 - **The link between the two is the useful part.** A part that implements a block
   in the architecture model, or meets a requirement, is the digital thread for
   hardware. It belongs on the hardware side, pointing back.
@@ -73,7 +81,11 @@ cannot be merged, and the physical configuration audit.
 ## Decision
 
 1. **A hardware design file is not an engineering model under SA-10.** SA-10 gains
-   one scoping sentence saying so, and pointing at SA-11.
+   one scoping sentence saying so, and pointing at SA-11. "Hardware design file"
+   covers two kinds: item design (parts, assemblies, their drawings) and system
+   drawings (wiring, interconnect, cabling, rack elevation, signal-flow and network
+   diagrams), including one that shows logical information flow between physical
+   devices. Both are `hardware-design`; the rows' answer sets carry both.
 2. **Decision Spine moves to 0.10 with section SA-11, Hardware Design &
    Configuration**, thirteen rows: what the governed design files consist of
    (11.1), their source of truth (11.2, one-way), how each item is identified
@@ -141,6 +153,17 @@ questions those tools will answer to, the way SA-10 did for ADRs 0073 to 0075.
 SA-11.5's evidence says "or a declared comparison", which #66 builds.
 
 ## Alternatives
+
+- **A third kind, `system-drawing`, with its own section or its own subset.**
+  Wiring and network diagrams differ from part design in what is made and what is
+  bought. Their configuration questions do not differ: eleven of the thirteen rows
+  read the same, and the other two (11.6, 11.11) needed one more answer each. A
+  third section would repeat SA-11 with the nouns changed. Not chosen;
+  `revisit_if` covers a third kind.
+- **System drawings under SA-10, since they show logical flow.** The flow is drawn,
+  not modeled: nothing in a DWG is a requirement with a short name or an element in
+  a modeling language, so SA-10.3, 10.5 and 10.8 would be "N/A" again. Not chosen.
+  A program that holds both ties them through SA-11.10.
 
 - **Widen SA-10 to engineering design artifacts in general.** One section, one
   condition, no new field. Every row would carry two answer sets, and three rows

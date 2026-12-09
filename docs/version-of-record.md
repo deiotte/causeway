@@ -12,8 +12,10 @@ file.
 
 What the files *are* decides which design questions the project owes. An
 engineering model of the system (SysML, UAF, a modeling tool's repository) owes
-spine section SA-10. Hardware design files (parts, assemblies, drawings and their
-neutral exports) are not an engineering model in that sense, and owe SA-11 instead.
+spine section SA-10. Hardware design files are not an engineering model in that sense, and owe SA-11
+instead. That covers parts, assemblies and their drawings, and system drawings
+such as wiring, interconnect, rack, signal-flow and network diagrams, along with
+their neutral exports.
 A project that governs both owes both. `governed.json` says which in its `governs`
 field. ADR 0079.
 
