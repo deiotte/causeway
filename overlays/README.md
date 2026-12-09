@@ -9,12 +9,12 @@ platform. It adds nothing to the spine and removes nothing from it.
 
 Causeway assumes you are laying ground. A platform overlay covers the case where
 someone else laid it first — ServiceNow, Power Platform, Salesforce, SAP. The
-spine's 104 rows still have to be answered. What changes is *who answers them* and
+spine's 117 rows still have to be answered. What changes is *who answers them* and
 *what the answer looks like on that platform*.
 
 An overlay answers four questions and nothing else:
 
-1. **Disposition.** For each of the 104 rows: does the platform answer it, does it
+1. **Disposition.** For each of the 117 rows: does the platform answer it, does it
    supply a mechanism you must still configure, or is it entirely yours?
 2. **Answer sets.** Where the platform has specific options, what are they? The
    spine says `silo / pool / bridge`; the overlay says what those are called here.
@@ -174,8 +174,8 @@ ServiceNow overlay was written without the spine in front of it and got the row
 count, four of the nine section names, and its central claim wrong — see ADR 0007.
 
 1. Read `skills/decision-spine/reference/spine.md` end to end.
-2. Disposition all 104 rows. Publish the I/S/P counts and make them sum to 104.
-3. Identify which of the spine's 29 one-way doors the platform actually changes the
+2. Disposition all 117 rows. Publish the I/S/P counts and make them sum to 117.
+3. Identify which of the spine's 31 one-way doors the platform actually changes the
    answer set for. Map them to row IDs. Resist inventing a parallel register of
    platform doors — a second numbering scheme is a second spine.
 4. Translate the Build DNA defaults into platform terms, keeping the
@@ -206,7 +206,7 @@ whose platform evidence the overlay maps.
 
 | Overlay | Version | Status |
 |---|---|---|
-| [`servicenow.md`](servicenow.md) | 1.22 | Ratified against spine v0.9 |
+| [`servicenow.md`](servicenow.md) | 1.23 | Ratified against spine v0.10 |
 
 Power Platform is the obvious second one — a prior build already adapted to
 SharePoint and Power Automate in practice, and that adaptation is currently

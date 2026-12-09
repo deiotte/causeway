@@ -6,7 +6,7 @@ description: Apply the Causeway Decision Spine to a system — the complete set 
 # Decision Spine
 
 The Decision Spine is the complete set of decision surfaces a system has to
-close — 104 numbered rows across 10 sections. It is not a checklist of good
+close — 117 numbered rows across 11 sections. It is not a checklist of good
 practices. It is the index that three working documents are generated from.
 
 Your job is not to print the spine. Your job is to pick the right view of it,
@@ -82,15 +82,15 @@ what they're in for:
 
 | Class | Rows in scope |
 |---|---|
-| C1 | 94, or 104 with an engineering model |
-| C2 | 89, or 99 with an engineering model |
+| C1 | 94; +10 with an engineering model (SA-10), +13 with hardware design files (SA-11) |
+| C2 | 89; +10 with an engineering model (SA-10), +13 with hardware design files (SA-11) |
 | C3 | 23 (the short form) |
 
 ## Step 3 — Load only what you need
 
 Now read `reference/spine.md`, and read only the sections in play.
 
-- Full-system work → all 10 sections, filtered by the `Applies` column.
+- Full-system work → all 11 sections, filtered by the `Applies` column.
 - A question scoped to one concern (data model, security posture, DR) → that
   section plus SA-1, which every section inherits constraints from.
 - Gate or profile questions → also read `reference/gate-profiles.md`.
@@ -112,8 +112,8 @@ For the architect, during design. Output a table:
 - Leave genuinely open rows blank. Do not guess and do not fill with a
   "recommended" default — an unmade decision that looks made is worse than a
   blank.
-- **Sort one-way doors to the top.** 28 rows (29 for a system that declares an
-  engineering model) are expensive or impossible to reverse. Say so, and say that they should close before production code.
+- **Sort one-way doors to the top.** 28 rows (one more for a system that declares an
+  engineering model, two more for one that declares hardware design files) are expensive or impossible to reverse. Say so, and say that they should close before production code.
 - **Mark newly-owed rows with their horizon date**, sorted alongside the one-way
   doors rather than in a section of their own. A row owed by a date is more
   urgent than an open row with no date, and burying it under a "version drift"
@@ -206,7 +206,7 @@ These are the reason the spine works. Enforce them even when the user pushes.
 
 ## Anti-patterns
 
-- **Dumping all 104 rows.** Scope first, always. A C3 team shown 104 rows will
+- **Dumping all 117 rows.** Scope first, always. A C3 team shown 117 rows will
   ignore the whole instrument, and you will have made things worse.
 - **Filling blanks with plausible defaults.** You are surfacing decisions, not
   making them. The exception: you may propose an answer *labeled as a proposal*
@@ -227,7 +227,7 @@ These are the reason the spine works. Enforce them even when the user pushes.
 
 | File | Read when |
 |---|---|
-| `reference/spine.md` | Always, after scoping. The 104 rows, sections, `Applies` column, one-way doors, C3 short form. |
+| `reference/spine.md` | Always, after scoping. The 117 rows, sections, `Applies` column, one-way doors, C3 short form. |
 | `reference/placement.md` | Before scoping, when `tier` or `criticality_class` does not exist yet or is being challenged. How a system arrives at both, and how a placement changes. |
 | `reference/gate-profiles.md` | Gate, CI, promotion, or Tactical Authorization questions. |
 | `reference/references.md` | Someone asks why a row exists or what to read on it. |

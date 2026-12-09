@@ -10,6 +10,15 @@ It works for any file: SysML v2 text, a proprietary binary model, a CAD export, 
 interface spreadsheet. The check compares SHA-256 hashes, so it never opens the
 file.
 
+What the files *are* decides which design questions the project owes. An
+engineering model of the system (SysML, UAF, a modeling tool's repository) owes
+spine section SA-10. Hardware design files are not an engineering model in that sense, and owe SA-11
+instead. That covers parts, assemblies and their drawings, and system drawings
+such as wiring, interconnect, rack, signal-flow and network diagrams, along with
+their neutral exports.
+A project that governs both owes both. `governed.json` says which in its `governs`
+field. ADR 0079.
+
 ## The pieces
 
 | File | What it is | Who writes it |
@@ -29,8 +38,13 @@ file.
    when a modeling tool or model repository is authoritative and the repository
    holds its exports. Name the tool either way.
 3. Set `artifacts` to globs that match the governed files, such as
-   `models/**/*.sysml` or `exports/**/*.mdzip`.
-4. Create `baselines/allowed-signers`. Each line holds a principal (usually an
+   `models/**/*.sysml`, `exports/**/*.mdzip` or `cad/**/*.step`.
+4. Set `governs` to what those files are: `["system-model"]`,
+   `["hardware-design"]`, or both. The gate reads it to decide whether the project
+   owes SA-10, SA-11 or both. Leaving it out means `system-model`, which is what
+   every `governed.json` written before ADR 0079 meant. A value the gate cannot read
+   owes both sections, so a typo never shrinks what is owed.
+5. Create `baselines/allowed-signers`. Each line holds a principal (usually an
    email), `namespaces="causeway-baseline"`, and that person's SSH public key:
 
    ```
@@ -39,7 +53,7 @@ file.
 
    This is the list of people whose signature makes a baseline published. A
    change to it is reviewed like any other.
-5. If anything is generated from the model (an export, a report, a document),
+6. If anything is generated from the model (an export, a report, a document),
    list it under `derived` with the command that rebuilds it, as a list of
    arguments rather than a shell string:
 

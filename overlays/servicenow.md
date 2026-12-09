@@ -3,8 +3,8 @@
 | | |
 |---|---|
 | **Overlay** | `overlays/servicenow` · machine-readable projection in `servicenow.json` |
-| **Version** | 1.22 |
-| **Ratified against** | Decision Spine v0.9 · Gate configuration v0.12 · Build DNA v2.0 |
+| **Version** | 1.23 |
+| **Ratified against** | Decision Spine v0.10 · Gate configuration v0.12 · Build DNA v2.0 |
 | **Reconciled at** | Causeway 3.0.0. History, not a currency claim — the row above is what CI enforces. |
 | **Applies to** | Development, configuration, and integration work delivered on a ServiceNow instance |
 | **Governs** | Nothing. Causeway core governs. See `overlays/README.md`. |
@@ -45,6 +45,16 @@
 > What 1.2 adds is `overlays/servicenow.json`: the same overlay, machine-readable.
 > §1 also now states the posture the rest of the document has always assumed and
 > never wrote down. Both exist for the same reason — see below.
+
+> ## Ratified again at 1.23
+>
+> **Decision Spine moved to 0.10** (ADR 0079): thirteen rows in a new section,
+> SA-11 *Hardware Design & Configuration*. All thirteen dispose to `P`. The
+> section is conditional: it is owed only by an app whose repository's
+> `governed.json` lists `hardware-design` in `governs`, so nearly every app owes
+> none of it. SA-11.2 and SA-11.3 are new one-way doors and get no platform
+> vocabulary: the instance is not a PDM vault, and a CI number is not a part
+> number. **No existing row moved.** Totals are now 11 / 39 / 67 of 117.
 
 > ## Ratified again at 1.22
 >
@@ -343,14 +353,14 @@ does not.
 ## 2. The headline, which is not what you would guess
 
 The intuition going in was that a platform this large answers most of the spine.
-Dispositioning all 104 rows says otherwise:
+Dispositioning all 117 rows says otherwise:
 
 | Disposition | Rows | Share |
 |---|---|---|
-| **I** — Inherited | 11 | 11% |
-| **S** — Shared | 39 | 37% |
-| **P** — Project-answered | 54 | 52% |
-| **Total** | **104** | |
+| **I** — Inherited | 11 | 9% |
+| **S** — Shared | 39 | 33% |
+| **P** — Project-answered | 67 | 57% |
+| **Total** | **117** | |
 
 **Of the 23 rows in the C3 short form — the ones every system owes regardless of
 class — exactly one is inherited.** That is SA-4.1, execution fabric.
@@ -385,7 +395,7 @@ evaluated an alternative. That is worth four lines.
 
 ## 4. Row-level disposition
 
-All 104 rows. `†` marks a named-approver row — the name is still required whatever
+All 117 rows. `†` marks a named-approver row — the name is still required whatever
 the disposition says. `→` marks a row whose answer set is given platform vocabulary
 in §6.
 
@@ -550,15 +560,37 @@ holds no engineering model, so nearly every app owes none of this section.
 | SA-10.9 | P | Inherits SA-1.8's approver. |
 | SA-10.10 | P | Alongside SA-9.4. The instance holds nothing of the model to dispose of. |
 
+### SA-11 · Hardware Design & Configuration
+
+Every row here is `P`, and every row is conditional (`◇`): owed only when the app
+repository's `governed.json` lists `hardware-design` in `governs`. The instance
+holds no design files, so nearly every app owes none of this section.
+
+| ID | D | Note |
+|---|---|---|
+| SA-11.1 | P | Conditional: owed only when the app repository's `baselines/governed.json` lists `hardware-design` in `governs`. The instance holds no design files, so nearly every app owes nothing here. |
+| SA-11.2 | P | One-way. The instance is not a PDM vault or a PLM system. A part record in a ServiceNow table is not the design's source of truth; name where it is. |
+| SA-11.3 | P | One-way. A CMDB CI number or an asset tag is not a part number. Where the instance tracks built units, cite the part number the design issued. |
+| SA-11.4 | P | — |
+| SA-11.5 | P | — |
+| SA-11.6 | P | A CMDB relationship is not a governed bill of materials. |
+| SA-11.7 | P | — |
+| SA-11.8 | P | A ServiceNow change request can carry the engineering change order's approval, but the change record this row's evidence names is committed beside the change. |
+| SA-11.9 | P | — |
+| SA-11.10 | P | — |
+| SA-11.11 | P | — |
+| SA-11.12 | P | Inherits SA-1.8's approver. |
+| SA-11.13 | P | Alongside SA-9.4. |
+
 ## 5. Counts
 
 | | |
 |---|---|
-| Rows dispositioned | 104 of 104 |
-| Inherited / Shared / Project-answered | 11 / 39 / 54 |
+| Rows dispositioned | 117 of 117 |
+| Inherited / Shared / Project-answered | 11 / 39 / 67 |
 | Short-form rows inherited | 1 of 23 (SA-4.1) |
 | Named-approver rows, all dispositions | 8 of 8 still require a name |
-| One-way rows given platform vocabulary in §6 | 5 of 29 |
+| One-way rows given platform vocabulary in §6 | 5 of 31 |
 | Checks reading at least one `repo-*` input class | 20 of 32 |
 | Of those, blocking at G2 | 10 of 16 |
 | Input classes an update-set-only shop cannot supply | 5 of 16, or 6 with no documentation repository either |
@@ -569,7 +601,7 @@ overlay cannot keep it at zero, the change belongs in the spine.
 
 ## 6. Platform vocabulary for one-way answer sets
 
-The spine has 29 one-way doors. ServiceNow changes the *answer set* for five of
+The spine has 31 one-way doors. ServiceNow changes the *answer set* for five of
 them. These are not new doors and they carry no new numbering — they are the
 existing rows, said in the platform's language.
 

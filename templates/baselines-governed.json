@@ -1,6 +1,8 @@
 {
   "$comment": "Copy to baselines/governed.json. Says which files are governed artifacts: a change to one carries a change record, and a baseline lists them by SHA-256. tools/baseline.py reads it. ADR 0073.",
   "schema": "causeway-governed/1",
+  "$governs": "What the governed files are, which decides the spine sections the project owes (ADR 0079). system-model: an engineering model of the system (SysML, UAF, a modeling tool's repository), so SA-10. hardware-design: parts, assemblies and their drawings, system drawings (wiring, interconnect, rack, signal-flow and network diagrams), and the neutral exports made from them, so SA-11. List both if you govern both. Leaving it out means system-model. A value that is not a non-empty list of these two owes both sections.",
+  "governs": ["system-model"],
   "source_of_truth": {
     "$comment": "Where the authoritative model lives. git-text: the files below are the model (SysML v2 text, for example) and are edited in pull requests. tool-export: a modeling tool or repository is authoritative and the files below are its exports, committed so they can be hashed and signed. Name the tool either way.",
     "kind": "git-text",

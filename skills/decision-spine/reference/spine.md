@@ -1,9 +1,39 @@
 # Decision Spine
 
-**Version:** 0.9 (Causeway-coupled)
+**Version:** 0.10 (Causeway-coupled)
 **Layer:** Design. See Build DNA (`AGENTS.md`) for the process layer.
 **Seam:** Every decision here lands in an ADR. That is the only point where the
 design layer and the process layer touch.
+
+**Changes from v0.9:** SA-11 added — *Hardware Design & Configuration*, thirteen
+rows for a system whose design is held in hardware design files: parts,
+assemblies and drawings, system drawings that show how physical devices connect
+and what flows between them (wiring, interconnect, rack, signal-flow and network
+diagrams), and the neutral exports made from them. The rows ask what they consist
+of, where their source of truth lives, how each item is numbered, how a revision
+and its release state are marked, the neutral format, the bill of materials, where
+large files live and whether they are locked, who approves a change, effectivity,
+the trace to what an item implements, the check of a built item against its
+baseline, the design data's marking and its disposition. A design file is not an
+engineering model in SA-10's sense, and SA-10 now says so in one sentence. SA-11 is
+conditional too (`◇`): owed only when `baselines/governed.json` lists
+`hardware-design` in `governs`. A system that holds both a system model and design
+files owes both sections. SA-11.2 and SA-11.3 are the thirtieth and thirty-first
+one-way doors, owed under the same condition. None of the thirteen is in the short
+form or names an approver: SA-11.12 inherits SA-1.8's. Five references ratified for
+them. A system that already declares design files owes the section on the
+adoption horizon: 365 days for the C1–C2 rows, 180 for SA-11.2 and SA-11.3. See
+ADR 0079.
+
+**v0.10 counts, derived from the table:** 117 rows · 31 one-way doors · 23 in the
+short form · 89 in scope at C2 · 8 named-approver rows, 4 of them in the short
+form · 31 reference entries. The `◇` rows add to a system's scope only when their
+condition holds: ten for a system model (SA-10), thirteen for hardware design files
+(SA-11), twenty-three for both. At C1 that is 94, 104, 107 or 117; at C2 89, 99,
+102 or 112; and 28, 29, 30 or 31 one-way doors.
+
+v0.9's counts were 104 rows · 29 one-way doors · 23 in the short form · 89 in
+scope at C2 · 26 reference entries.
 
 **Changes from v0.8:** SA-10 added — *Engineering Models & Digital Thread*, ten
 rows for a system whose design is held in an engineering model: whether there is
@@ -21,11 +51,8 @@ references ratified for them (EIA-649C, DoDI 5000.97, ISO/IEC/IEEE 15288, OMG
 SysML v2). A system that already declares a model owes the section on the adoption
 horizon: 365 days for the C1–C2 rows, 180 for SA-10.2. See ADR 0076.
 
-**v0.9 counts, derived from the table:** 104 rows · 29 one-way doors · 23 in the
-short form · 89 in scope at C2 · 8 named-approver rows, 4 of them in the short
-form · 26 reference entries. The ten `◇` rows add to a system's scope only when it
-declares an engineering model: 99 at C2 and 104 at C1, and 29 one-way doors rather
-than 28.
+v0.9 added the ten `◇` rows of SA-10, owed only by a system that declares an
+engineering model: 99 at C2 and 104 at C1, and 29 one-way doors rather than 28.
 
 **Correction in v0.8.** SA-3.13's answer set read *Greenfield / wrapped /
 composed* and disagreed with Build DNA §4, which has named the three composition
@@ -122,8 +149,10 @@ items are struck through, not deleted.
 **†** — A named-approver row. See *Authority*, below.
 
 **One-way** — `Y` marks a decision that is expensive or impossible to reverse
-once built. Close every `Y` row before writing production code. There are 29,
-one of them (SA-10.2) owed only by a system that declares an engineering model.
+once built. Close every `Y` row before writing production code. There are 31,
+three of them conditional: SA-10.2, owed only by a system that declares an
+engineering model, and SA-11.2 and SA-11.3, owed only by one that declares hardware
+design files.
 They are the actual architecture; everything else is engineering.
 
 Two shapes of irreversibility live in that column and both count. Most `Y` rows
@@ -145,9 +174,10 @@ control, and no later decision retrieves it.
 
 `◇` after the classes = **conditional**: owed only when the condition the section
 states holds. SA-10's condition is that the system declares an engineering model
-by committing `baselines/governed.json`. The condition is read from the
-repository, never asserted, so the gate derives it the way it derives the profile,
-and `gate/profiles.json` lists the rows it covers.
+by committing `baselines/governed.json`, with `governs` absent or listing
+`system-model`. SA-11's is that `governs` lists `hardware-design`. The condition is
+read from the repository, never asserted in `system.json`, so the gate derives it
+the way it derives the profile, and `gate/profiles.json` lists the rows each covers.
 
 The three meanings above are index entries, not the test. **How a system arrives
 at its class — and at its tier — is `reference/placement.md`:** four questions,
@@ -543,14 +573,22 @@ For a system whose design lives in an engineering model — SysML, UAF, or a
 modeling tool's repository — rather than only in code and prose.
 
 **Applies when the system declares an engineering model** (`◇`), by committing
-`baselines/governed.json` (ADR 0073). A system without one owes none of these rows
+`baselines/governed.json` (ADR 0073) with `governs` absent or listing
+`system-model`. A system without one owes none of these rows
 and writes nothing to say so. The declaration is a file the gate can read rather
 than a field anyone sets: a program that holds a model and has not declared it has
 not escaped the section, it has skipped ADR 0073's first step, and its models are
 ungoverned, which is the larger finding.
 
-"Model" here is an engineering model of the system. A machine-learning model the
-system runs is SA-5.15 and SA-5.16.
+"Model" here is an engineering model of the system: what the system is and how its
+parts relate. A machine-learning model the system runs is SA-5.15 and SA-5.16.
+**A hardware design file is not an engineering model in this section's sense.** A
+part, an assembly, a drawing or a neutral export of one describes a physical item,
+and so does a system drawing (wiring, interconnect, rack, signal flow, network)
+that shows physical devices and the information flowing between them. SA-11 asks
+their questions. A project that governs only design
+files says so in `governed.json` (`"governs": ["hardware-design"]`) and owes SA-11
+instead of SA-10; one that governs both owes both. ADR 0079.
 
 The mechanics these rows decide between are Causeway ADRs 0073 to 0075:
 `baselines/governed.json` names the governed files, `baselines/PUBLISHED` holds
@@ -584,14 +622,80 @@ answers to one inquiry.
 
 ---
 
+## SA-11 · Hardware Design & Configuration
+
+For a system whose physical design lives in hardware design files, of two kinds:
+
+- **Item design**: parts, assemblies and their drawings, which define something
+  to be made.
+- **System drawings**: wiring, interconnect, cabling, rack elevation, signal-flow
+  and network diagrams, which show which physical devices a system uses, how they
+  connect and what flows between them. Most of the devices are bought, not made,
+and a drawing set usually spans several sheets that point at each other.
+  A system drawing often shows logical information flow over the physical
+  connections, and it is still a design file here. It defines what gets
+  installed.
+
+Both kinds have neutral exports, and both are covered. SA-10 asks about the model
+of what the system is. This section asks about the definition of what gets built
+or installed. Where a program holds both, SA-11.10 is where a drawing points at
+the model element or interface it realizes.
+
+**Applies when the system declares hardware design files** (`◇`): its
+`baselines/governed.json` lists `hardware-design` in `governs`. Absent that, these
+rows are owed by nobody and nothing is written to say so. A project that governs a
+system model and design files lists both and owes both sections. ADR 0079.
+
+The section names no vendor, geometry kernel or file format as required. Where an
+answer is tool-specific, the project names its tool in the ADR, and the mechanics
+are the same ones SA-10 uses: governed files, signed baselines, a change record
+beside each change (ADRs 0073 and 0077).
+
+| ID | Decision | Answer set | One-way | Applies | Evidence |
+|---|---|---|---|---|---|
+| SA-11.1 | What do the governed design files consist of? | Text-defined geometry / tool-native parts, assemblies and drawings with committed neutral exports / system drawings (wiring, interconnect, rack, signal flow, network) with committed exports / exports only, from a vault or PLM system — and which paths | N | C1–C2 ◇ | `baselines/governed.json` `artifacts` |
+| SA-11.2 | Where is the design's source of truth? | Files in git / a PDM vault with committed exports / a PLM system with committed exports | Y | C1–C2 ◇ | `governed.json` `source_of_truth`, and the ADR |
+| SA-11.3 | How is each item and drawing identified? | Non-significant part numbers / significant (coded) part numbers / numbers the tool assigns / a drawing-number scheme for system drawings — and who issues them, and how a bought device is identified (manufacturer part number, NSN) | Y | C1–C2 ◇ | Numbering scheme in the ADR; the number on each governed file and in each change record |
+| SA-11.4 | How does an item mark its revision and release state, and what makes a revision released? | Revision letters / numbers / dash numbers, per sheet or per drawing set + work in progress, in review, released, obsolete; released means in a signed baseline, and who signs | N | C1–C2 ◇ | Scheme in the ADR; each released revision listed in `baselines/PUBLISHED`; `baseline-signed` receipt |
+| SA-11.5 | In what neutral format does the design leave its authoring tool? | STEP AP242 / STEP AP203 or AP214 / IGES / JT / DXF for 2D drawings / text-defined source is itself neutral / native only — and drawings as PDF or model-based definition | N | C1–C2 ◇ | Format named; a deterministic export proven, or a declared comparison with its reason |
+| SA-11.6 | Where is the product structure (bill of materials) held? | Assembly structure in the design tool / a BOM file under version control / a PLM engineering BOM / for a system drawing, an equipment list and a cable or port schedule — and whether a manufacturing BOM is governed apart from it | N | C1–C2 ◇ | The BOM, equipment list or schedule's path or system; a change to it carries a change record |
+| SA-11.7 | Where do large and unmergeable files live, and is one locked while someone edits it? | In git / Git LFS / a PDM vault with committed exports + locking or none | N | C1–C2 ◇ | Storage and lock policy in the ADR |
+| SA-11.8 | Who approves a design change, and what record does it leave? | Engineering change order through a configuration control board: named chair and members / single approver | N | C1–C2 ◇ | CCB charter; change order numbers and approvers in `changes/` |
+| SA-11.9 | Which built units does a released change apply to? | By serial number / by date / by lot / by site or installation / none yet (prototypes only) | N | C1–C2 ◇ | Effectivity in each change record |
+| SA-11.10 | How is a design item traced to what it implements and to the requirements it meets, and how is each verified? | An SA-10 model element or interface by short name / an SA-4 network decision / the other drawings a sheet connects to off-page / a requirement ID in a governed requirements file / a named external requirements tool — with test, analysis, inspection or demonstration per requirement | N | C1–C2 ◇ | Trace citations; `tools/trace.py` report where SysML text exists |
+| SA-11.11 | How is a built item checked against its released baseline? | First article inspection / physical configuration audit per lot or per unit / as-built survey or walkdown of an installation / none (prototypes only, said so) | N | C1–C2 ◇ | Inspection, audit or as-built reports that cite the baseline ID |
+| SA-11.12 | What marking does the design data carry? | Uncontrolled / proprietary / CUI / export-controlled (ITAR, EAR) / classified level — and the distribution statement | N | C1–C2 ◇ | Marking on the governed files and drawings; consistent with SA-1.8 |
+| SA-11.13 | When the item or the system retires, what happens to its design data? | Archive with the final signed baseline / transfer to sustainment or a supplier / destroy + verification | N | C1–C2 ◇ | Disposition plan, alongside SA-9.4 |
+
+**SA-11.2 is one-way** for the reason SA-10.2 is: moving a design's source of truth
+between a folder, a vault and a PLM system moves every file, every revision and
+the history, and the tools rarely agree on what a revision is. It is a
+re-baseline, not an edit.
+
+**SA-11.3 is one-way** because a part number escapes the repository on the day it
+is issued. Drawings, bills of materials, purchase orders, supplier records,
+inspection reports and the parts themselves carry it, and none of them can be
+renumbered from here.
+
+**SA-11.12 has no approver of its own.** It inherits SA-1.8's, for the reason
+SA-10.9 does. Export-controlled technical data is the common case for this section
+rather than the exception, which is why the row exists at all. A system drawing
+can be sensitive by itself: a network or wiring diagram that shows topology, device
+names and addresses tells an attacker where to look, whatever the devices are.
+
+**References:** EIA-649C (SA-11.3–11.4, 11.8–11.9, 11.11 — identification, change control, effectivity, audit) · ISO 10303-242, STEP AP242 (SA-11.5 — the managed model-based 3D engineering exchange format) · ASME Y14.100, Y14.35 and Y14.41 (SA-11.3–11.5 — drawing practice, revision of drawings, digital product definition) · MIL-STD-31000 (SA-11.1, SA-11.12 — the technical data package and its markings) · SAE AS9102 (SA-11.11 — first article inspection) · ITAR and EAR (SA-11.12 — export-controlled technical data)
+
+---
+
 ## The one-way doors
 
-Twenty-nine rows. If you close nothing else before code, close these.
+Thirty-one rows. If you close nothing else before code, close these. Three are
+conditional: SA-10.2, SA-11.2 and SA-11.3.
 
 SA-1.1 · SA-1.2 · SA-1.7 · SA-1.8 † · SA-1.9 † · SA-1.14 · SA-2.1 · SA-2.2 ·
 SA-2.3 · SA-2.11 † · SA-3.1 · SA-3.3 · SA-3.4 · SA-3.5 · SA-3.6 · SA-3.8 ·
 SA-4.1 · SA-4.2 · SA-4.7 · SA-5.1 · SA-5.2 · SA-5.3 · SA-5.7 † · SA-5.10 † ·
-SA-5.14 · SA-5.16 † · SA-7.1 · SA-7.4 · SA-10.2
+SA-5.14 · SA-5.16 † · SA-7.1 · SA-7.4 · SA-10.2 · SA-11.2 · SA-11.3
 
 ---
 
@@ -632,8 +736,8 @@ radius stops at the team that built it.
 | 22 | SA-9.3 | Sunset criteria |
 | 23 | SA-9.4 † | Data disposition at decommission |
 
-Eleven of the twenty-nine one-way doors are in the short form. The other
-eighteen are absent because a C3 system that outgrows its class should
+Eleven of the thirty-one one-way doors are in the short form. The other
+twenty are absent because a C3 system that outgrows its class should
 re-declare at SA-1.1 and pick up the full spine — the escape hatch is
 reclassification, not partial rigor.
 
@@ -652,7 +756,7 @@ References are attached at **section level**, not row level. Row-level pointers
 would be roughly ninety citations to maintain against editions that move; the
 gain in precision does not pay for the maintenance.
 
-All twenty-six entries below are ratified as of v0.9. No section carries a gap.
+All thirty-one entries below are ratified as of v0.10. No section carries a gap.
 The count is of table rows; a few entries carry more than one document.
 
 ### Architecture and design
@@ -691,15 +795,20 @@ The count is of table rows; a few entries carry more than one document.
 | **OWASP Top 10 for LLM Applications** | SA-5.15, SA-5.16 | Prompt injection, insecure output handling, sensitive information disclosure. The catalogue of what a generalized tool surface and an unredacted prompt actually expose. |
 | **NIST AI RMF** (AI 100-1) · **Generative AI Profile** (AI 600-1) | SA-5.15, SA-5.16 | Govern / map / measure / manage. The source behind putting a named human on inference egress rather than leaving it to engineering discretion. |
 | **NIST SP 800-122** | SA-2.12, SA-5.16 | PII confidentiality, de-identification, and what "removed" has to mean to count. |
+| **ITAR** (22 CFR 120–130) · **EAR** (15 CFR 730–774) | SA-10.9, SA-11.12 | What makes design data export-controlled technical data, and why a drawing or a neutral export carries a marking and a distribution statement. |
 
 ### Systems engineering and configuration management
 
 | Resource | Feeds | Use for |
 |---|---|---|
-| **EIA-649C** (SAE, Configuration Management Standard) | SA-10.6–10.7 | The four configuration-management functions: identification, change control, status accounting, audit. The source behind a baseline and a change record being two different things. |
+| **EIA-649C** (SAE, Configuration Management Standard) | SA-10.6–10.7, SA-11.3–11.4, SA-11.8–11.9, SA-11.11 | The four configuration-management functions: identification, change control, status accounting, audit. The source behind a baseline and a change record being two different things. |
 | **DoDI 5000.97** (Digital Engineering) | SA-10 | Digital models as the authoritative source of truth across the life cycle. The policy behind SA-10.1 and SA-10.2 being asked at all. |
 | **ISO/IEC/IEEE 15288** | SA-10.8 | System life cycle processes. Verification as its own technical process, and the method vocabulary SA-10.8 answers in. |
 | **OMG SysML v2** · **Systems Modeling API and Services** | SA-10.3–10.5 | The language, its textual notation, short names as stable identifiers, and the standard API for moving a model between tools. |
+| **ISO 10303-242** (STEP AP242) | SA-11.5 | The neutral exchange format for managed 3D design data, product structure and product manufacturing information. The default answer when a design must leave its authoring tool. |
+| **ASME Y14.100** · **Y14.35** · **Y14.41** | SA-11.3–11.5 | Engineering drawing practice and part identification, how a drawing's revision is recorded, and the digital product definition a model-based drawing follows. |
+| **MIL-STD-31000** (Technical Data Packages) | SA-11.1, SA-11.12 | What a technical data package contains and how it is marked. The vocabulary for what a design-file baseline delivers. |
+| **SAE AS9102** (First Article Inspection) | SA-11.11 | Checking a built item against its design record, and what the report names. One answer to SA-11.11. |
 
 ## Packaging
 
@@ -712,7 +821,7 @@ human would otherwise make badly:
    gate, SAD Outline at delivery. Choosing correctly *is* the skill; a user who
    already knew which view they wanted would not need it.
 2. **Filter by class and tier.** Read SA-1.1 and SA-1.14, apply the `Applies`
-   column and the gate matrix, and never show a C3 team 104 rows.
+   column and the gate matrix, and never show a C3 team 117 rows.
 3. **Enforce the ADR seam.** A decision without an ADR reference is not closed.
    The skill says so rather than accepting prose.
 4. **Surface waivers by expiry.** Anything expiring inside 60 days gets raised
@@ -724,7 +833,7 @@ information needed to pick correctly, which inverts the whole point.
 
 ---
 
-## Open questions for v0.10
+## Open questions for v0.11
 
 **Numbers are stable from v0.8.** A closed question keeps its number and its entry,
 marked closed with the resolution — the rule `gate/gate-configuration.md` §10 states
@@ -781,8 +890,9 @@ the adoption horizon, above. See ADR 0005.
    you. Those are real decision surfaces and they are not in this spine. The
    question is whether they are spine rows, a section of their own, or a separate
    instrument — and the honest answer today is that we have not built enough of
-   them to know. (v0.9 gave SA-10 to engineering models, ADR 0076; a section for
-   AI-system rows, if it comes, takes the next free number.)
+   them to know. (v0.9 gave SA-10 to engineering models, ADR 0076, and v0.10 gave SA-11
+   to hardware design, ADR 0079; a section for AI-system rows, if it comes, takes
+   the next free number, SA-12.)
 6. **Does the adoption horizon survive its first expiry?** Nothing expires until
    2027-02-04, when SA-5.16 starts blocking on systems that closed against v0.5.
    The horizon is ratified on the argument that a dated finding converts to

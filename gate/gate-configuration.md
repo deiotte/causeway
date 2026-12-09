@@ -1,7 +1,7 @@
 # Causeway Gate Configuration
 
 **Version:** 0.12
-**Depends on:** Decision Spine v0.9 (gate profiles G0–G3, criticality class, † rows,
+**Depends on:** Decision Spine v0.10 (gate profiles G0–G3, criticality class, † rows,
 adoption horizon)
 **Implements in:** any conforming engine — see §11 for the engine contract
 **Machine-readable in:** `gate/profiles.json` (resolution + blocking matrix),
@@ -129,7 +129,7 @@ downgrades to a finding. The *Modifiers* subsection below lists them.
 | **800-53 mapped control checks** (existing) | profile/overlay | ○ | • | • | • |
 | **Short-form closure** — 23 rows have ADRs | `decisions/` | •‡ | •‡ | •‡ | •‡ |
 | **Class-scoped closure** — all `Applies` rows closed | `decisions/` | – | ○ | •‡ | •‡ |
-| **One-way door closure** — 29 rows closed before production code | `decisions/` | ○ | •‡ | •‡ | •‡ |
+| **One-way door closure** — 28 rows, up to 31 with conditional rows, closed before production code | `decisions/` | ○ | •‡ | •‡ | •‡ |
 | **Named-approver present** — 8 † rows carry a name | ADR frontmatter | • | • | • | • |
 | **Waiver expiry** — no expired waivers | ADR frontmatter | • | • | • | • |
 | **Waiver horizon** — none expiring ≤60 days | ADR frontmatter | ○ | ○ | ○ | ○ |
@@ -187,6 +187,13 @@ condition is read from the repository, never declared: for SA-10 it holds when
 so a system that declares no model sees the same scope it saw at v0.8. An engine
 that does not recognize a condition treats the row as owed, the strict default.
 ADR 0076.
+
+Spine v0.10 added a second condition, `hardware-design`, for SA-11.1 to SA-11.13:
+it holds when `governed.json` lists `hardware-design` in its optional `governs`
+field. SA-10's condition now reads that field too: it holds when `governs` is
+absent, which is what every `governed.json` before it meant, or names
+`system-model`. A `governs` that is malformed or names an unknown kind holds both
+conditions, so a bad declaration widens scope and never narrows it. ADR 0079.
 
 ### Modifiers
 

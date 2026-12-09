@@ -101,7 +101,7 @@ Deviations from the standard. Every row needs an ADR.
 
 ## Decision Spine status
 
-- **Rows in scope:** [94 / 89 / 23, plus 10 with an engineering model]
+- **Rows in scope:** [94 / 89 / 23, plus 10 with an engineering model and 13 with hardware design files]
 - **Register:** `decisions/`
 - **Last review:**
 
