@@ -8,7 +8,7 @@ References are attached at **section level**, not row level. Row-level pointers
 would be roughly ninety citations to maintain against editions that move; the
 gain in precision does not pay for the maintenance.
 
-All twenty-six entries below are ratified as of v0.9. No section carries a gap.
+All thirty-one entries below are ratified as of v0.10. No section carries a gap.
 The count is of table rows; a few entries carry more than one document.
 
 ### Architecture and design
@@ -47,12 +47,17 @@ The count is of table rows; a few entries carry more than one document.
 | **OWASP Top 10 for LLM Applications** | SA-5.15, SA-5.16 | Prompt injection, insecure output handling, sensitive information disclosure. The catalogue of what a generalized tool surface and an unredacted prompt actually expose. |
 | **NIST AI RMF** (AI 100-1) · **Generative AI Profile** (AI 600-1) | SA-5.15, SA-5.16 | Govern / map / measure / manage. The source behind putting a named human on inference egress rather than leaving it to engineering discretion. |
 | **NIST SP 800-122** | SA-2.12, SA-5.16 | PII confidentiality, de-identification, and what "removed" has to mean to count. |
+| **ITAR** (22 CFR 120–130) · **EAR** (15 CFR 730–774) | SA-10.9, SA-11.12 | What makes design data export-controlled technical data, and why a drawing or a neutral export carries a marking and a distribution statement. |
 
 ### Systems engineering and configuration management
 
 | Resource | Feeds | Use for |
 |---|---|---|
-| **EIA-649C** (SAE, Configuration Management Standard) | SA-10.6–10.7 | The four configuration-management functions: identification, change control, status accounting, audit. The source behind a baseline and a change record being two different things. |
+| **EIA-649C** (SAE, Configuration Management Standard) | SA-10.6–10.7, SA-11.3–11.4, SA-11.8–11.9, SA-11.11 | The four configuration-management functions: identification, change control, status accounting, audit. The source behind a baseline and a change record being two different things. |
 | **DoDI 5000.97** (Digital Engineering) | SA-10 | Digital models as the authoritative source of truth across the life cycle. The policy behind SA-10.1 and SA-10.2 being asked at all. |
 | **ISO/IEC/IEEE 15288** | SA-10.8 | System life cycle processes. Verification as its own technical process, and the method vocabulary SA-10.8 answers in. |
 | **OMG SysML v2** · **Systems Modeling API and Services** | SA-10.3–10.5 | The language, its textual notation, short names as stable identifiers, and the standard API for moving a model between tools. |
+| **ISO 10303-242** (STEP AP242) | SA-11.5 | The neutral exchange format for managed 3D design data, product structure and product manufacturing information. The default answer when a design must leave its authoring tool. |
+| **ASME Y14.100** · **Y14.35** · **Y14.41** | SA-11.3–11.5 | Engineering drawing practice and part identification, how a drawing's revision is recorded, and the digital product definition a model-based drawing follows. |
+| **MIL-STD-31000** (Technical Data Packages) | SA-11.1, SA-11.12 | What a technical data package contains and how it is marked. The vocabulary for what a design-file baseline delivers. |
+| **SAE AS9102** (First Article Inspection) | SA-11.11 | Checking a built item against its design record, and what the report names. One answer to SA-11.11. |

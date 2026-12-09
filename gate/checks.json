@@ -4,7 +4,7 @@
   "schema_version": "1.0",
   "standard_version": "3.2.0",
   "gate_config_version": "0.12",
-  "spine_version": "0.9",
+  "spine_version": "0.10",
 
   "input_classes": {
     "$comment": "The capability handshake is compositional: an engine declares which input classes it can supply, not which checks it knows. A required check whose input class is unsupported resolves to `unsupported` and blocks. Adding a check that reuses an existing class costs an engine nothing.",
@@ -225,7 +225,7 @@
     {
       "id": "oneway-closure",
       "title": "One-way door closure",
-      "question": "Are all 29 one-way rows closed (28 where no engineering model is declared)?",
+      "question": "Are all one-way rows closed: 28, plus SA-10.2 where an engineering model is declared and SA-11.2 and SA-11.3 where hardware design files are (31 at most)?",
       "description": "One-way decisions are expensive or impossible to reverse. The spine's deadline is before production code \u2014 stated in spine.md, AGENTS.md and the decision-spine skill. The gate reads G1 and above as production code existing, because a Tactical Authorization and a sandbox tenant mean a deployed system, and that is why this warns at G0 and blocks above. It verifies each row has a closing ADR. It does not read release_state, and never did. See ADR 0034.",
       "inputs": ["repo-decisions", "system-record"],
       "applicability": "always",
@@ -246,7 +246,7 @@
       "id": "class-scoped-closure",
       "title": "Class-scoped closure",
       "question": "Are all rows in scope for this system's criticality class closed?",
-      "description": "Scopes the spine to the system's criticality class — 23 rows at C3, 89 at C2, 94 at C1, plus the ten conditional SA-10 rows at C1 and C2 when the repository declares an engineering model (baselines/governed.json) — and verifies each in-scope row has a closing ADR.",
+      "description": "Scopes the spine to the system's criticality class — 23 rows at C3, 89 at C2, 94 at C1, plus the ten conditional SA-10 rows at C1 and C2 when the repository declares an engineering model (baselines/governed.json), and the thirteen conditional SA-11 rows when it declares hardware design files (governs lists hardware-design) — and verifies each in-scope row has a closing ADR.",
       "inputs": ["repo-decisions", "system-record"],
       "applicability": "always",
       "waiverable": true,
@@ -255,7 +255,7 @@
       "controls": ["ra-2", "pl-2", "sa-3"],
       "spine_rows": [],
       "spine_row_selector": "applies_at(criticality_class)",
-      "remediation": "Run the Decision Spine skill. A missing criticality_class resolves to C1 and puts all 104 rows in scope, which is the loud default and usually the actual cause.",
+      "remediation": "Run the Decision Spine skill. A missing criticality_class resolves to C1 and puts all 94 unconditional rows in scope, and up to 117 with both conditions holding, which is the loud default and usually the actual cause.",
       "introduced_in": "0.1",
       "engine_contract": 1,
       "modifiers": ["adoption-horizon"],

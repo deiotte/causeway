@@ -29,9 +29,27 @@ at the time, because none were.
 
 ## Unreleased
 
-For the next patch or minor release. Nothing anyone owes changes: no gate check,
-verdict, input contract, profile cell or spine row moves. Gate configuration
-stays at 0.12, the spine at 0.9, and Build DNA at 2.0.
+For the next minor release. The Decision Spine moves to 0.10 for one new section
+that only a project declaring hardware design files owes (ADR 0079); no existing
+row moves. No gate check, verdict, input contract or profile cell moves. Gate
+configuration stays at 0.12 and Build DNA at 2.0.
+
+### A CAD file is not an engineering model: hardware gets SA-11 (ADR 0079)
+
+- **SA-11, Hardware Design & Configuration**: thirteen rows for a project whose
+  design lives in parts, assemblies, drawings and their neutral exports. Source of
+  truth and part numbering are one-way. The rest: revision and release state,
+  neutral format, bill of materials, large files and locking, change orders,
+  effectivity, the trace to what a part implements, first article or physical
+  configuration audit, marking, disposition.
+- **SA-10 says in one sentence** that a hardware design file is not an engineering
+  model in its sense.
+- **`governed.json` gains an optional `governs` list** (`system-model`,
+  `hardware-design`). Left out, it means `system-model`, so existing projects keep
+  their scope. A malformed value owes both sections.
+- **Five references** join the set (STEP AP242, ASME Y14.100/Y14.35/Y14.41,
+  MIL-STD-31000, SAE AS9102, ITAR and EAR). The ServiceNow overlay is ratified
+  again at 1.23: all thirteen rows `P`.
 
 ### Adopt from the GitHub website, then hand it to your coding agent (ADR 0078)
 

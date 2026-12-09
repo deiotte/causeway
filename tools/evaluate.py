@@ -107,7 +107,8 @@ def load_standard(root: Path) -> dict:
         r"^\|\s*(SA-\d+\.\d+)\s*(†)?\s*\|[^|]*\|[^|]*\|\s*([YN])\s*\|\s*(C1(?:[–-]C[23])?)\s*(◇)?\s*\|",
         re.MULTILINE)
     # A ◇ row is conditional (spine v0.9): owed only when the condition
-    # profiles.json names for it holds. SA-10's is a declared engineering model.
+    # profiles.json names for it holds. SA-10's is a declared engineering model,
+    # SA-11's declared hardware design files (ADR 0079).
     conditions = {}
     for cond in profiles.get("conditional_rows", {}).get("conditions", []):
         for r in cond.get("rows", []):
@@ -466,15 +467,47 @@ def adoption(ctx):
     return "ok", deadlines
 
 
+GOVERNS_KINDS = {"system-model", "hardware-design"}
+
+
+def governs(project: Path):
+    """What baselines/governed.json says the project governs (ADR 0079), or None
+    when there is no such file. `governs` absent means a system model, which is
+    what every governed.json written before ADR 0079 meant. A file that cannot be
+    read, or a `governs` that is not a non-empty list of known kinds, owes both
+    sections: the strict default, so a malformed declaration never narrows scope."""
+    p = project / "baselines" / "governed.json"
+    if not p.is_file():
+        return None
+    try:
+        g = json.loads(p.read_text(encoding="utf-8"))
+    except (OSError, UnicodeDecodeError, json.JSONDecodeError):
+        return set(GOVERNS_KINDS)
+    if not isinstance(g, dict):
+        return set(GOVERNS_KINDS)
+    if "governs" not in g:
+        return {"system-model"}
+    kinds = g["governs"]
+    if (not isinstance(kinds, list) or not kinds
+            or not all(isinstance(k, str) and k in GOVERNS_KINDS for k in kinds)):
+        return set(GOVERNS_KINDS)
+    return set(kinds)
+
+
 def condition_holds(ctx, meta) -> bool:
-    """A conditional (◇) row is owed only when its condition holds. The one
-    condition so far, engineering-model, holds when the repository commits
-    baselines/governed.json: read from the tree, never asserted. ADR 0076."""
+    """A conditional (◇) row is owed only when its condition holds, and the
+    condition is read from the tree, never asserted in system.json. SA-10's,
+    engineering-model, holds when baselines/governed.json governs a system model
+    (ADR 0076); SA-11's, hardware-design, when it governs hardware design files
+    (ADR 0079)."""
     cond = meta.get("condition")
     if not cond:
         return True
-    if cond == "engineering-model":
-        return (ctx["project"] / "baselines" / "governed.json").is_file()
+    if cond in ("engineering-model", "hardware-design"):
+        kinds = governs(ctx["project"])
+        if kinds is None:
+            return False
+        return ("system-model" if cond == "engineering-model" else cond) in kinds
     return True   # an unknown condition is owed: the strict default
 
 

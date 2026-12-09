@@ -709,6 +709,36 @@ n_with="$(ow "['rows_in_scope']")"
   && grep -q "SA-10.2" <<<"$(ow "['open_rows'] + d['checks']['oneway-closure']['evidence'].get('rows_in_adoption', [])")" \
   && ok "conditional rows: SA-10.2 is owed only once the repository declares an engineering model" \
   || bad "conditional rows" "without: $n_without, with: $n_with"
+grep -q "SA-11" <<<"$(ow "['open_rows'] + d['checks']['oneway-closure']['evidence'].get('rows_in_adoption', [])")" \
+  && bad "conditional rows" "a governed.json with no governs list owes SA-11" \
+  || ok "conditional rows: a governed.json with no governs list owes SA-10 and not SA-11"
+
+# SA-11 (spine v0.10, ADR 0079): owed when governed.json governs hardware design
+# files. A design-only project owes SA-11 and not SA-10; one that governs both
+# owes both; a malformed governs list owes both, so it never narrows scope.
+gov() { python3 - "$T/baselines/governed.json" "$1" <<'PY'
+import json, sys
+p, kinds = sys.argv[1], sys.argv[2]
+g = json.load(open(p))
+g["governs"] = json.loads(kinds)
+json.dump(g, open(p, "w"))
+PY
+}
+owed() { ow "['open_rows'] + d['checks']['oneway-closure']['evidence'].get('rows_in_adoption', [])"; }
+gov '["hardware-design"]'; o="$(owed)"; n_hw="$(ow "['rows_in_scope']")"
+grep -q "SA-11.2" <<<"$o" && grep -q "SA-11.3" <<<"$o" && ! grep -q "SA-10.2" <<<"$o" \
+  && [ "$n_hw" = "$((n_without + 2))" ] \
+  && ok "conditional rows: a design-only project owes SA-11.2 and SA-11.3 and not SA-10.2" \
+  || bad "hardware-design" "in scope: $n_hw; owed: $o"
+gov '["system-model", "hardware-design"]'; o="$(owed)"
+grep -q "SA-10.2" <<<"$o" && grep -q "SA-11.3" <<<"$o" && [ "$(ow "['rows_in_scope']")" = "$((n_without + 3))" ] \
+  && ok "conditional rows: a project that governs both owes both sections" || bad "both kinds" "$o"
+gov '["cad"]'; o="$(owed)"
+grep -q "SA-10.2" <<<"$o" && grep -q "SA-11.2" <<<"$o" \
+  && ok "conditional rows: an unknown governs kind owes both sections, the strict default" || bad "unknown kind" "$o"
+gov '[]'; o="$(owed)"
+grep -q "SA-10.2" <<<"$o" && grep -q "SA-11.2" <<<"$o" \
+  && ok "conditional rows: an empty governs list owes both sections" || bad "empty governs" "$o"
 rm -rf "${T:?}/baselines"
 
 rm "$P/system.json"

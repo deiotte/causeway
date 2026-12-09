@@ -3,9 +3,9 @@
   "$authority": "No gate check reads this file. An overlay may not change what any check does (overlays/README.md, containment rules), and publishing dispositions in JSON does not make them gate input. This exists so an engine, a register scaffold or a dashboard can consume the mapping without parsing markdown.",
   "schema_version": "1.0",
   "overlay": "servicenow",
-  "overlay_version": "1.22",
+  "overlay_version": "1.23",
   "ratified_against": {
-    "spine": "0.9",
+    "spine": "0.10",
     "gate_config": "0.12",
     "build_dna": "2.0"
   },
@@ -13,8 +13,8 @@
   "counts": {
     "inherited": 11,
     "shared": 39,
-    "project_answered": 54,
-    "total": 104
+    "project_answered": 67,
+    "total": 117
   },
   "dispositions": {
     "SA-1.1": {
@@ -640,6 +640,84 @@
       "named_approver": false,
       "platform_vocabulary": false,
       "note": "Alongside SA-9.4. The instance holds nothing of the model to dispose of."
+    },
+    "SA-11.1": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "Conditional: owed only when the app repository's `baselines/governed.json` lists `hardware-design` in `governs`. The instance holds no design files, so nearly every app owes nothing here."
+    },
+    "SA-11.2": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "One-way. The instance is not a PDM vault or a PLM system. A part record in a ServiceNow table is not the design's source of truth; name where it is."
+    },
+    "SA-11.3": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "One-way. A CMDB CI number or an asset tag is not a part number. Where the instance tracks built units, cite the part number the design issued."
+    },
+    "SA-11.4": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": null
+    },
+    "SA-11.5": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": null
+    },
+    "SA-11.6": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "A CMDB relationship is not a governed bill of materials."
+    },
+    "SA-11.7": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": null
+    },
+    "SA-11.8": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "A ServiceNow change request can carry the engineering change order's approval, but the change record this row's evidence names is committed beside the change."
+    },
+    "SA-11.9": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": null
+    },
+    "SA-11.10": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": null
+    },
+    "SA-11.11": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": null
+    },
+    "SA-11.12": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "Inherits SA-1.8's approver."
+    },
+    "SA-11.13": {
+      "disposition": "P",
+      "named_approver": false,
+      "platform_vocabulary": false,
+      "note": "Alongside SA-9.4."
     }
   },
   "one_way_vocabulary": {

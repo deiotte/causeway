@@ -1,7 +1,7 @@
 {
   "$comment": "Derived profile resolution and check inventory. See gate/gate-configuration.md.",
   "$authority": "spine_version here is what APPLIES. system.json spine.closed_against is history. See gate-configuration.md §4.",
-  "spine_version": "0.9",
+  "spine_version": "0.10",
   "resolution": {
     "default_criticality_class": "C1",
     "tier_required": true,
@@ -92,7 +92,8 @@
       { "version": "0.6", "released": "2026-08-08", "added": ["SA-5.15", "SA-5.16"] },
       { "version": "0.7", "released": null,         "added": [] },
       { "version": "0.8", "released": null,         "added": [] },
-      { "version": "0.9", "released": "2026-12-03", "added": ["SA-10.1", "SA-10.2", "SA-10.3", "SA-10.4", "SA-10.5", "SA-10.6", "SA-10.7", "SA-10.8", "SA-10.9", "SA-10.10"] }
+      { "version": "0.9", "released": "2026-12-03", "added": ["SA-10.1", "SA-10.2", "SA-10.3", "SA-10.4", "SA-10.5", "SA-10.6", "SA-10.7", "SA-10.8", "SA-10.9", "SA-10.10"] },
+      { "version": "0.10", "released": "2026-12-09", "added": ["SA-11.1", "SA-11.2", "SA-11.3", "SA-11.4", "SA-11.5", "SA-11.6", "SA-11.7", "SA-11.8", "SA-11.9", "SA-11.10", "SA-11.11", "SA-11.12", "SA-11.13"] }
     ]
   },
   "conditional_rows": {
@@ -100,8 +101,13 @@
     "conditions": [
       {
         "id": "engineering-model",
-        "holds_when": "baselines/governed.json exists in the repository",
+        "holds_when": "baselines/governed.json exists in the repository, and its governs list is absent, malformed or names system-model (ADR 0079)",
         "rows": ["SA-10.1", "SA-10.2", "SA-10.3", "SA-10.4", "SA-10.5", "SA-10.6", "SA-10.7", "SA-10.8", "SA-10.9", "SA-10.10"]
+      },
+      {
+        "id": "hardware-design",
+        "holds_when": "baselines/governed.json exists in the repository, and its governs list names hardware-design or is malformed (ADR 0079)",
+        "rows": ["SA-11.1", "SA-11.2", "SA-11.3", "SA-11.4", "SA-11.5", "SA-11.6", "SA-11.7", "SA-11.8", "SA-11.9", "SA-11.10", "SA-11.11", "SA-11.12", "SA-11.13"]
       }
     ]
   },
