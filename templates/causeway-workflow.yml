@@ -1,0 +1,130 @@
+# Causeway, from the GitHub website. ADR 0078.
+#
+# Save this file in your repository as  .github/workflows/causeway.yml
+# (Add file > Create new file, paste, Commit changes). It does two jobs:
+#
+#   install  You start it by hand: Actions > causeway > Run workflow. It downloads
+#            the Causeway release you name, checks it, installs it with sync.sh,
+#            and pushes the result to a branch named causeway-v<version>. You open
+#            the pull request from that branch, read it, and merge it yourself.
+#            Nothing lands on your default branch without your merge.
+#   check    Runs on every pull request and every push to main or master. Before
+#            Causeway is installed it says so and passes. After, it fails the
+#            pull request if anyone edited the vendored standard (check-drift.sh)
+#            and prints what adopting it still needs (doctor.sh, advisory).
+#
+# Why a branch and not a pull request: an Actions token can open a pull request
+# only after a repository setting nobody has changed yet is turned on. A branch
+# needs no setting, and GitHub offers the "Compare & pull request" button for it.
+#
+# This file is yours once you save it. It is not part of the vendored standard,
+# so check-drift.sh does not watch it; review a change to it like any other.
+name: causeway
+
+on:
+  workflow_dispatch:
+    inputs:
+      version:
+        description: "Causeway release to install, like 3.2.0 (github.com/deiotte/causeway/releases)"
+        required: true
+        default: "3.2.0"
+  pull_request:
+  push:
+    branches: [main, master]
+
+permissions:
+  contents: read
+
+jobs:
+  install:
+    name: Install Causeway on a branch
+    if: github.event_name == 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write   # to push the causeway-v<version> branch, and nothing else
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Download the release and check it
+        env:
+          VERSION: ${{ inputs.version }}
+        run: |
+          set -euo pipefail
+          VERSION="${VERSION#v}"
+          if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::'$VERSION' is not a release number. Type one like 3.2.0."
+            exit 1
+          fi
+          echo "VERSION=$VERSION" >> "$GITHUB_ENV"
+          cd "$RUNNER_TEMP"
+          base="https://github.com/deiotte/causeway/releases/download/v$VERSION"
+          for f in "causeway-$VERSION.tar.gz" "causeway-$VERSION.tar.gz.sha256"; do
+            curl -fsSL --retry 4 --retry-delay 5 --max-time 120 -o "$f" "$base/$f" || {
+              echo "::error::Could not download $f. Check that v$VERSION is listed at https://github.com/deiotte/causeway/releases"
+              exit 1
+            }
+          done
+          sha256sum -c "causeway-$VERSION.tar.gz.sha256"
+          tar -xzf "causeway-$VERSION.tar.gz"
+
+      - name: Install it into this repository
+        run: |
+          set -euo pipefail
+          # --require-release: refuse anything that is not a signed, published
+          # release. sync.sh verifies the signature offline before it writes.
+          bash "$RUNNER_TEMP/causeway-$VERSION/tools/sync.sh" "$GITHUB_WORKSPACE" --require-release
+
+      - name: Push the result to a branch
+        run: |
+          set -euo pipefail
+          branch="causeway-v$VERSION"
+          git config user.name  "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b "$branch"
+          git add -A
+          if git diff --cached --quiet; then
+            echo "Causeway v$VERSION is already installed here. Nothing to push." | tee -a "$GITHUB_STEP_SUMMARY"
+            exit 0
+          fi
+          git commit -q -m "Install Causeway v$VERSION" -m "Installed by the causeway workflow from the signed v$VERSION release."
+          if git ls-remote --exit-code --heads origin "$branch" >/dev/null; then
+            echo "::error::A branch named $branch already exists. Merge or delete it (Code > Branches), then run this again."
+            exit 1
+          fi
+          git push -q origin "$branch"
+          {
+            echo "## Causeway v$VERSION is on the branch \`$branch\`"
+            echo
+            echo "**Next:** [open the pull request]($GITHUB_SERVER_URL/$GITHUB_REPOSITORY/compare/$branch?expand=1), read it, and merge it."
+            echo
+            echo "What adopting it still needs (advisory, nothing here fails):"
+            echo
+            echo '```'
+            bash tools/doctor.sh 2>&1 || true
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
+
+  check:
+    name: Causeway standard is intact
+    if: github.event_name != 'workflow_dispatch'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - name: Not installed yet
+        if: hashFiles('.causeway-lock') == ''
+        run: echo "::notice::Causeway is not installed yet. Run it from Actions > causeway > Run workflow."
+
+      - name: The vendored standard was not edited
+        if: hashFiles('.causeway-lock') != ''
+        run: bash tools/check-drift.sh
+
+      - name: It is the signed release it says it is
+        if: hashFiles('.causeway-lock') != ''
+        run: bash tools/verify-release.sh
+
+      - name: What adopting it still needs (advisory)
+        if: hashFiles('.causeway-lock') != ''
+        run: bash tools/doctor.sh || true

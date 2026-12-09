@@ -10,6 +10,10 @@ Causeway puts those answers beside the code, links them, and defines checks that
 
 **Status:** the standard, installer, diagnostics, change-impact tool, conformance fixtures, and a reference evaluator for a slice of the gate are implemented. The reference evaluator runs 23 of the 32 checks and reports the rest as unsupported; a conforming engine for the whole contract does not exist yet. Reduced rework, faster delivery, and successful independent adoption remain unmeasured.
 
+## Start here
+
+**To put Causeway in a repository and use it with your coding agent, follow [`docs/quickstart.md`](https://github.com/deiotte/causeway/blob/main/docs/quickstart.md).** It takes about 15 minutes, happens entirely in the GitHub website and your agent of choice (Claude Code, Codex, Cursor, Copilot, Gemini CLI or another), and needs no terminal and no git on your machine. One workflow file does the install from a signed release and then checks every pull request. The rest of this page explains what Causeway is and what it does and does not establish.
+
 ## Why develop this way?
 
 Because generating another implementation is often easier than recovering the conditions that made the existing implementation appropriate.
@@ -87,10 +91,9 @@ cd project
 bash tools/check-drift.sh
 bash tools/verify-release.sh
 bash tools/doctor.sh --json
-python3 tools/evaluate.py --coverage
 ```
 
-The 69-file consumer bundle now carries the rules card and its argument in `docs/build-dna/`, the reference evaluator and the credential scan it runs, the baseline tool that tells a copy of a model whether it is the version of record, the trace reader that follows a requirement through the model, the rules for editing a governed model, the register check, the backfill and upgrade skills, and two agents (an ADR author and a security reviewer); the sync also installs Claude Code skill pointers under `.claude/skills/causeway-*`, agent pointers under `.claude/agents/causeway-*`, and seeds `.claude/settings.json`. This install path is exercised on every pull request against an archive signed with a throwaway key (`tools/test-release-archive.sh`); the last download of a published archive that a review exercised end to end was v2.10.0. On a fresh sync, doctor reports:
+The 69-file consumer bundle now carries the rules card and its argument in `docs/build-dna/`, the reference evaluator and the credential scan it runs, the baseline tool that tells a copy of a model whether it is the version of record, the trace reader that follows a requirement through the model, the rules for editing a governed model, the register check, the backfill and upgrade skills, and two agents (an ADR author and a security reviewer); the sync also installs Claude Code skill pointers under `.claude/skills/causeway-*`, agent pointers under `.claude/agents/causeway-*`, and seeds `.claude/settings.json`. This install path is exercised on every pull request against an archive signed with a throwaway key (`tools/test-release-archive.sh`); the last download of a published archive exercised end to end was v3.2.0, on 2026-12-09, from the GitHub-website path in `docs/quickstart.md` (download, checksum, signed sync, drift and release verification, doctor). On a fresh sync, doctor reports:
 
 ```json
 {
@@ -101,7 +104,7 @@ The 69-file consumer bundle now carries the rules card and its argument in `docs
 }
 ```
 
-beside a `coverage` block that says how many spine rows are closed at the project's profile, how many accepted ADRs cite the constraints they rest on, and whether a Survey exists.
+beside a `coverage` block. On a fresh install it reads `not-measured`, because coverage is counted against a profile and the profile comes from `system.json`, which only placement writes. Once `system.json` exists, the block says how many spine rows are closed at the project's profile, how many accepted ADRs cite the constraints they rest on, and whether a Survey exists; `python3 tools/evaluate.py --coverage` prints the row-by-row view. Before then it stops with `configuration error: no system.json`, which is the expected answer and not a broken install.
 
 These are distinct states. You have installed a standard; you have not supplied your project's constraints, decisions, reviewers, policy reference, evaluator, or merge enforcement. Doctor lists missing setup and remedies. It is advisory and exits zero even with findings; it is not a CI pass/fail gate.
 
@@ -156,7 +159,7 @@ Review date: **2026-10-30**. Security-review baseline: [`5e74d00`](https://githu
 
 | Locally executed evidence | Result | What it supports |
 |---|---|---|
-| `tools/validate.py` | 1518 assertions passed | Internal agreement among the standard's artifacts and guarded references |
+| `tools/validate.py` | 1527 assertions passed | Internal agreement among the standard's artifacts and guarded references |
 | Bundle and adapter checks | Passed | Manifest reproduction and shipped skill pointers |
 | Setup parser, launch, HTTP, and file-write tests | 50 run; one expected skip, no failures | Covered loopback-origin checks, token handling, private atomic writes, `.env` git exclusion, and existing setup behavior |
 | Credential scan / release-authorization suites | 21 / 14 passed; no failures | Synthetic provider-shaped fixtures found in tree and history without echoing them; suppressions exact and named; only a stable release tag on main is authorized. The scan of this repository's tree and history found nothing. Repository settings that hold the signing key (ADR 0054) are not verifiable from a checkout |
@@ -174,7 +177,7 @@ Release signatures attest the declared contract bundle identity. The bundle dige
 | Path | Purpose |
 |---|---|
 | `AGENTS.md` | The rules card: engineering defaults and role obligations, numbered |
-| `docs/build-dna/` | The argument behind each rule, one file per section, and Build DNA's open items |
+| `docs/` | `quickstart.md`, the web-only adoption path; `build-dna/`, the argument behind each rule, one file per section, and Build DNA's open items; `version-of-record.md`; and the demo video script |
 | `rules/` | Topic-specific engineering guidance |
 | `skills/` | Survey, Decision Spine, placement, policy references, and field-note methods |
 | `agents/` | Subagent instructions: an ADR author and a security reviewer |

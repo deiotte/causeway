@@ -80,6 +80,12 @@ bash "$P/tools/doctor.sh" "$P" > "$WORK/human.txt"
 grep -q 'INCOMPLETE  system.json' "$WORK/human.txt" && grep -q 'evaluated:   not determined' "$WORK/human.txt" \
   && ok "the human report says the same, and does not claim a verdict" \
   || bad "the human report says the same, and does not claim a verdict"
+# ADR 0078: a first-time adopter read "python3 is not available" here and went
+# looking for an interpreter they already had. The reason is the missing placement.
+grep -q 'coverage:.*not measured yet.*system.json' "$WORK/human.txt" \
+  && ! grep -q 'coverage:.*python3 is not available' "$WORK/human.txt" \
+  && ok "coverage on a fresh sync blames the missing system.json, not python3" \
+  || bad "coverage on a fresh sync blames the missing system.json, not python3" "$(grep 'coverage:' "$WORK/human.txt")"
 [ ! -e "$P/system.json" ] && ok "doctor never writes a placement for you" \
   || bad "doctor never writes a placement for you"
 

@@ -139,6 +139,18 @@
       "reason": "Copied by hand, once, into a team's private Recon register and owned there. The register is not a Causeway project, so sync.sh never seeds it and the digest would pin an index that is the team's content by construction. Shipped in the release archive so a team without git can still get it. ADR 0056."
     },
     {
+      "pattern": "templates/causeway-workflow.yml",
+      "reason": "Copied by hand, once, into a consumer's .github/workflows/ from the GitHub website, before anything is installed, so it cannot arrive through sync.sh. Owned by the project once saved: pinning it would read every project's own CI edits as drift. ADR 0078."
+    },
+    {
+      "pattern": "docs/quickstart.md",
+      "reason": "The adoption front door for someone deciding whether to install, like README.md. It describes how to get the standard; it is not part of it. ADR 0078."
+    },
+    {
+      "pattern": "docs/demo-video-script.md",
+      "reason": "The maintainer's recording script for the adoption video. Material about the standard, not content a consumer vendors. ADR 0078."
+    },
+    {
       "pattern": ".gitignore",
       "reason": "Excludes Python bytecode. Repository hygiene, not standard content; a consumer's ignore rules are its own."
     }
