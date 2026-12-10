@@ -56,7 +56,7 @@ pull request.
    green **Run workflow** button.
 4. Wait about a minute. Refresh the page if nothing appears. When the run shows a
    **green check**, click on it.
-5. The run's summary says **Causeway v3.2.0 is on the branch `causeway-v3.2.0`**,
+5. The run's summary says **Causeway v3.3.0 is on the branch `causeway-v3.3.0`**,
    with a link that says **open the pull request**.
 
 If it shows a **red X** instead, click into it. Every failure the workflow knows
@@ -66,7 +66,7 @@ branch left over from an earlier run, and so on.
 ### Step 4. Review and merge the pull request
 
 1. Click **open the pull request** in the run summary. (Or go to the **Code** tab,
-   where a yellow banner offers **Compare & pull request** for `causeway-v3.2.0`.)
+   where a yellow banner offers **Compare & pull request** for `causeway-v3.3.0`.)
 2. Click **Create pull request**.
 3. Look at **Files changed**. You will see about 100 new files. The ones worth a glance:
    - `AGENTS.md`: the rules card every agent reads.
@@ -141,7 +141,7 @@ the Survey and `impact.sh` prompts work the same way in any agent.
 | What you see | What to do |
 |---|---|
 | No **causeway** in the Actions list | The file name in Step 2 is wrong. It must be exactly `.github/workflows/causeway.yml`. Rename it from the file's page (pencil icon). |
-| "is not a release number" | Type the version like `3.2.0`: three numbers, no `v`, no words. |
+| "is not a release number" | Type the version like `3.3.0`: three numbers, no `v`, no words. |
 | "Could not download" | That version is not published. Check the list at [Releases](https://github.com/deiotte/causeway/releases). |
 | "A branch named causeway-v... already exists" | An earlier run left it. Merge its pull request, or delete the branch under **Code**, **Branches**, then run again. |
 | "already installed. Nothing to push." | That version is already in the repository. Nothing to do. |

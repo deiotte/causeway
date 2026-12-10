@@ -27,11 +27,12 @@ at the time, because none were.
 
 ---
 
-## Unreleased
+## v3.3.0 — 2026-12-10
 
-For the next minor release. The Decision Spine moves to 0.10 for one new section
-that only a project declaring hardware design files owes (ADR 0079); no existing
-row moves. No gate check, verdict, input contract or profile cell moves. Gate
+A minor release, since it adds content: hardware design and configuration
+management (ADR 0079), and the session-first way in (ADR 0080). The Decision
+Spine moves to 0.10 for one new section that only a project declaring hardware
+design files owes (ADR 0079); no existing row moves. No gate check, verdict, input contract or profile cell moves. Gate
 configuration stays at 0.12 and Build DNA at 2.0.
 
 ### Use Causeway through a Claude Code session (ADR 0080, supersedes 0078)
@@ -44,6 +45,10 @@ configuration stays at 0.12 and Build DNA at 2.0.
 - **`docs/install-from-the-website.md`** keeps the Actions-tab install and the
   per-agent table for Codex, Cursor, Copilot, Gemini CLI and anyone not using
   Claude Code. `validate.py` pins its version to `VERSION` too.
+- **The release archive now carries `templates/causeway-workflow.yml`.** The
+  quickstart's prompt copies it from the release you pinned instead of fetching
+  it from `main`, which ADR 0080 did only because the v3.2.0 archive lacked it.
+  It stays ungoverned, as ADR 0078 said: the project owns it once saved.
 - **`docs/demo-video-script.md` is removed.** It scripted the old Actions-tab
   walkthrough.
 - **The README's Start here section embeds a five-minute video** of the

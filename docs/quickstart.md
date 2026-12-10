@@ -62,17 +62,17 @@ Use an existing one, or make a fresh one to practice on:
 Paste this prompt exactly as it is:
 
 ```text
-Use this repository. Pin the Causeway engineering standard, version 3.2.0, from
-the signed release at https://github.com/deiotte/causeway/releases/tag/v3.2.0.
+Use this repository. Pin the Causeway engineering standard, version 3.3.0, from
+the signed release at https://github.com/deiotte/causeway/releases/tag/v3.3.0.
 
-1. Download causeway-3.2.0.tar.gz and causeway-3.2.0.tar.gz.sha256 from that
+1. Download causeway-3.3.0.tar.gz and causeway-3.3.0.tar.gz.sha256 from that
    release into a scratch folder outside this repository, and check the checksum.
 2. Install it into this repository by running the archive's own
    tools/sync.sh with --require-release, so the signature is verified. If it
    says ssh-keygen is missing, install the openssh-client package and run it
    again. Never copy the files by hand.
-3. Save https://raw.githubusercontent.com/deiotte/causeway/main/templates/causeway-workflow.yml
-   as .github/workflows/causeway.yml, unchanged, so every pull request checks
+3. Copy the archive's templates/causeway-workflow.yml to
+   .github/workflows/causeway.yml, unchanged, so every pull request checks
    that the standard is intact.
 4. Run bash tools/check-drift.sh, bash tools/verify-release.sh and
    bash tools/doctor.sh, and tell me in plain words what they found.
