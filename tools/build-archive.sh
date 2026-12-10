@@ -156,6 +156,10 @@ ARCHIVE_FILES=(
   "tools/setup/README.md"
   "tools/recon/recon.html"
   "templates/recons-README.md"
+  # The project's CI check, copied by hand into .github/workflows/ and owned
+  # there, so sync.sh never installs it. Carried so the copy a project saves
+  # comes from the release it pinned rather than from main. ADRs 0078 and 0080.
+  "templates/causeway-workflow.yml"
 )
 
 # Overlays, all of them. sync.sh vendors the one a project asks for, so the

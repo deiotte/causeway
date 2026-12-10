@@ -25,9 +25,9 @@ on:
   workflow_dispatch:
     inputs:
       version:
-        description: "Causeway release to install, like 3.2.0 (github.com/deiotte/causeway/releases)"
+        description: "Causeway release to install, like 3.3.0 (github.com/deiotte/causeway/releases)"
         required: true
-        default: "3.2.0"
+        default: "3.3.0"
   pull_request:
   push:
     branches: [main, master]
@@ -53,7 +53,7 @@ jobs:
           set -euo pipefail
           VERSION="${VERSION#v}"
           if ! [[ "$VERSION" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::'$VERSION' is not a release number. Type one like 3.2.0."
+            echo "::error::'$VERSION' is not a release number. Type one like 3.3.0."
             exit 1
           fi
           echo "VERSION=$VERSION" >> "$GITHUB_ENV"
