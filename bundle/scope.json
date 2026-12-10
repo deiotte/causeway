@@ -144,11 +144,11 @@
     },
     {
       "pattern": "docs/quickstart.md",
-      "reason": "The adoption front door for someone deciding whether to install, like README.md. It describes how to get the standard; it is not part of it. ADR 0078."
+      "reason": "The adoption front door for someone deciding whether to install, like README.md. It describes how to get the standard; it is not part of it. ADRs 0078 and 0080."
     },
     {
-      "pattern": "docs/demo-video-script.md",
-      "reason": "The maintainer's recording script for the adoption video. Material about the standard, not content a consumer vendors. ADR 0078."
+      "pattern": "docs/install-from-the-website.md",
+      "reason": "The install route for adopters not using Claude Code, from the Actions tab. Like the quickstart, it describes how to get the standard; it is not part of it. ADR 0080."
     },
     {
       "pattern": ".gitignore",

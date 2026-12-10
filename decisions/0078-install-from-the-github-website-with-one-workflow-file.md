@@ -1,7 +1,7 @@
 ---
 adr: "0078"
 title: Install from the GitHub website with one workflow file, and give adopters a quickstart that ends in their coding agent
-status: Accepted
+status: Superseded
 date: 2026-12-09
 spine_rows: []         # process layer only; closes no design row
 survey_rows: []
@@ -14,7 +14,7 @@ approver:
   name: Karl Deiotte
   role: Maintainer
 supersedes:
-superseded_by:
+superseded_by: "0080"
 supersession_cause:
 corrects: []
 corrected_by: []

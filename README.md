@@ -12,7 +12,7 @@ Causeway puts those answers beside the code, links them, and defines checks that
 
 ## Start here
 
-**To put Causeway in a repository and use it with your coding agent, follow [`docs/quickstart.md`](https://github.com/deiotte/causeway/blob/main/docs/quickstart.md).** It takes about 15 minutes, happens entirely in the GitHub website and your agent of choice (Claude Code, Codex, Cursor, Copilot, Gemini CLI or another), and needs no terminal and no git on your machine. One workflow file does the install from a signed release and then checks every pull request. The rest of this page explains what Causeway is and what it does and does not establish.
+**The recommended way to use Causeway is a Claude Code session on your repository: follow [`docs/quickstart.md`](https://github.com/deiotte/causeway/blob/main/docs/quickstart.md).** Open a session on your repository (in the browser at claude.ai/code or in the Claude desktop app), tell it to use the repository and pin the Causeway standard, and merge the pull request it opens. From then on every session starts already knowing the standard and loads the procedures only when a task needs them, so you just say what you want to build. It takes about 15 minutes the first time and needs no terminal and no git on your machine. Using Codex, Cursor, Copilot, Gemini CLI or another agent instead? [`docs/install-from-the-website.md`](https://github.com/deiotte/causeway/blob/main/docs/install-from-the-website.md) installs the same signed release from the GitHub Actions tab. The rest of this page explains what Causeway is and what it does and does not establish.
 
 ## Why develop this way?
 
@@ -93,7 +93,7 @@ bash tools/verify-release.sh
 bash tools/doctor.sh --json
 ```
 
-The 69-file consumer bundle now carries the rules card and its argument in `docs/build-dna/`, the reference evaluator and the credential scan it runs, the baseline tool that tells a copy of a model whether it is the version of record, the trace reader that follows a requirement through the model, the rules for editing a governed model, the register check, the backfill and upgrade skills, and two agents (an ADR author and a security reviewer); the sync also installs Claude Code skill pointers under `.claude/skills/causeway-*`, agent pointers under `.claude/agents/causeway-*`, and seeds `.claude/settings.json`. This install path is exercised on every pull request against an archive signed with a throwaway key (`tools/test-release-archive.sh`); the last download of a published archive exercised end to end was v3.2.0, on 2026-12-09, from the GitHub-website path in `docs/quickstart.md` (download, checksum, signed sync, drift and release verification, doctor). On a fresh sync, doctor reports:
+The 69-file consumer bundle now carries the rules card and its argument in `docs/build-dna/`, the reference evaluator and the credential scan it runs, the baseline tool that tells a copy of a model whether it is the version of record, the trace reader that follows a requirement through the model, the rules for editing a governed model, the register check, the backfill and upgrade skills, and two agents (an ADR author and a security reviewer); the sync also installs Claude Code skill pointers under `.claude/skills/causeway-*`, agent pointers under `.claude/agents/causeway-*`, and seeds `.claude/settings.json`. This install path is exercised on every pull request against an archive signed with a throwaway key (`tools/test-release-archive.sh`); the last download of a published archive exercised end to end was v3.2.0, on 2026-12-09, from the GitHub-website path now in `docs/install-from-the-website.md` (download, checksum, signed sync, drift and release verification, doctor). On a fresh sync, doctor reports:
 
 ```json
 {
@@ -159,7 +159,7 @@ Review date: **2026-10-30**. Security-review baseline: [`5e74d00`](https://githu
 
 | Locally executed evidence | Result | What it supports |
 |---|---|---|
-| `tools/validate.py` | 1534 assertions passed | Internal agreement among the standard's artifacts and guarded references |
+| `tools/validate.py` | 1542 assertions passed | Internal agreement among the standard's artifacts and guarded references |
 | Bundle and adapter checks | Passed | Manifest reproduction and shipped skill pointers |
 | Setup parser, launch, HTTP, and file-write tests | 50 run; one expected skip, no failures | Covered loopback-origin checks, token handling, private atomic writes, `.env` git exclusion, and existing setup behavior |
 | Credential scan / release-authorization suites | 21 / 14 passed; no failures | Synthetic provider-shaped fixtures found in tree and history without echoing them; suppressions exact and named; only a stable release tag on main is authorized. The scan of this repository's tree and history found nothing. Repository settings that hold the signing key (ADR 0054) are not verifiable from a checkout |
@@ -177,7 +177,7 @@ Release signatures attest the declared contract bundle identity. The bundle dige
 | Path | Purpose |
 |---|---|
 | `AGENTS.md` | The rules card: engineering defaults and role obligations, numbered |
-| `docs/` | `quickstart.md`, the web-only adoption path; `build-dna/`, the argument behind each rule, one file per section, and Build DNA's open items; `version-of-record.md`; and the demo video script |
+| `docs/` | `quickstart.md`, the recommended way in through a Claude Code session; `install-from-the-website.md`, the Actions-tab install for other agents; `build-dna/`, the argument behind each rule, one file per section, and Build DNA's open items; and `version-of-record.md` |
 | `rules/` | Topic-specific engineering guidance |
 | `skills/` | Survey, Decision Spine, placement, policy references, and field-note methods |
 | `agents/` | Subagent instructions: an ADR author and a security reviewer |
