@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/a05ae5e8-6746-4cdf-ac62-d66b5ab1c47b
+
 # Causeway
 
 **Build software whose constraints and reasoning survive the next change.**
@@ -16,7 +20,7 @@ Causeway puts those answers beside the code, links them, and defines checks that
 
 **Watch it first.** This five-minute video walks through the whole thing: connect your coding agent to GitHub, create a new repository, ask the agent to pin the latest Causeway release, and answer its first questions.
 
-VIDEO-GOES-HERE: replace this line by dragging causeway-adoption-readme.mp4 onto it in GitHub's web editor.
+https://github.com/user-attachments/assets/923f8224-c3b8-416f-b123-870ef313160c
 
 ## Why develop this way?
 
