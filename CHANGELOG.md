@@ -34,6 +34,18 @@ that only a project declaring hardware design files owes (ADR 0079); no existing
 row moves. No gate check, verdict, input contract or profile cell moves. Gate
 configuration stays at 0.12 and Build DNA at 2.0.
 
+### Use Causeway through a Claude Code session (ADR 0080, supersedes 0078)
+
+- **`docs/quickstart.md`** is rewritten around the recommended way in: open a
+  Claude Code session on your repository (claude.ai/code or the desktop app), tell
+  it to use the repository and pin the standard, merge the pull request it opens,
+  and start every later session by saying what you want. Skills load on demand,
+  so nothing has to be read up front.
+- **`docs/install-from-the-website.md`** keeps the Actions-tab install and the
+  per-agent table for Codex, Cursor, Copilot, Gemini CLI and anyone not using
+  Claude Code. `validate.py` pins its version to `VERSION` too.
+- **`docs/demo-video-script.md` is removed.** There is no adoption video.
+
 ### A CAD file is not an engineering model: hardware gets SA-11 (ADR 0079)
 
 - **SA-11, Hardware Design & Configuration**: thirteen rows for a project whose
@@ -65,7 +77,6 @@ configuration stays at 0.12 and Build DNA at 2.0.
   yet, instead of blaming a missing `python3`.
 - **README:** the trial no longer ends in an expected-but-unexplained
   `evaluate.py` error.
-- **`docs/demo-video-script.md`**: the recording script for the adoption video.
 
 ---
 

@@ -196,7 +196,8 @@ Pinning, signing, and installing — which copy, and how anyone would know if it
 | [0053](0053-enforce-setup-and-distribution-boundaries.md) | Enforce setup origins, private file writes, destination ancestry and signed content | Proposed |
 | [0054](0054-sign-only-reviewed-code-and-scan-the-merge-path.md) | Sign only reviewed code, from main's definition, and scan this repository's merge path for credentials | Proposed |
 | [0062](0062-install-skills-and-agent-settings-where-the-agent-looks.md) | Install skills and agent settings where the agent looks — skill pointers under .claude/skills/, and a seeded .claude/settings.json | Accepted |
-| [0078](0078-install-from-the-github-website-with-one-workflow-file.md) | Install from the GitHub website with one workflow file, and give adopters a quickstart that ends in their coding agent | Accepted |
+| [0078](0078-install-from-the-github-website-with-one-workflow-file.md) | Install from the GitHub website with one workflow file, and give adopters a quickstart that ends in their coding agent. Superseded by 0080. | Superseded |
+| [0080](0080-use-causeway-through-a-claude-code-session.md) | Use Causeway through a Claude Code session on the repository, and keep the website install for every other agent | Accepted |
 
 ### The standard's own CI and record-keeping
 
