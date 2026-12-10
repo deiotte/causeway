@@ -44,7 +44,11 @@ configuration stays at 0.12 and Build DNA at 2.0.
 - **`docs/install-from-the-website.md`** keeps the Actions-tab install and the
   per-agent table for Codex, Cursor, Copilot, Gemini CLI and anyone not using
   Claude Code. `validate.py` pins its version to `VERSION` too.
-- **`docs/demo-video-script.md` is removed.** There is no adoption video.
+- **`docs/demo-video-script.md` is removed.** It scripted the old Actions-tab
+  walkthrough.
+- **The README's Start here section embeds a five-minute video** of the
+  session-first flow: connect the agent to GitHub, create a repository, ask the
+  agent to pin the latest release, answer its first questions.
 
 ### A CAD file is not an engineering model: hardware gets SA-11 (ADR 0079)
 

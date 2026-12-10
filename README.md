@@ -14,6 +14,10 @@ Causeway puts those answers beside the code, links them, and defines checks that
 
 **The recommended way to use Causeway is a Claude Code session on your repository: follow [`docs/quickstart.md`](https://github.com/deiotte/causeway/blob/main/docs/quickstart.md).** Open a session on your repository (in the browser at claude.ai/code or in the Claude desktop app), tell it to use the repository and pin the Causeway standard, and merge the pull request it opens. From then on every session starts already knowing the standard and loads the procedures only when a task needs them, so you just say what you want to build. It takes about 15 minutes the first time and needs no terminal and no git on your machine. Using Codex, Cursor, Copilot, Gemini CLI or another agent instead? [`docs/install-from-the-website.md`](https://github.com/deiotte/causeway/blob/main/docs/install-from-the-website.md) installs the same signed release from the GitHub Actions tab. The rest of this page explains what Causeway is and what it does and does not establish.
 
+**Watch it first.** This five-minute video walks through the whole thing: connect your coding agent to GitHub, create a new repository, ask the agent to pin the latest Causeway release, and answer its first questions.
+
+VIDEO-GOES-HERE: replace this line by dragging causeway-adoption-readme.mp4 onto it in GitHub's web editor.
+
 ## Why develop this way?
 
 Because generating another implementation is often easier than recovering the conditions that made the existing implementation appropriate.
