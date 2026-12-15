@@ -151,6 +151,14 @@
       "reason": "The install route for adopters not using Claude Code, from the Actions tab. Like the quickstart, it describes how to get the standard; it is not part of it. ADR 0080."
     },
     {
+      "pattern": "docs/concept-of-operations.md",
+      "reason": "The concept of operations: who does what under Causeway and how a change flows, for a program lead, maintainer or authorizing official deciding whether to adopt. Like README.md, it describes the standard in use; it is not part of it."
+    },
+    {
+      "pattern": "docs/conops/*.svg",
+      "reason": "The diagrams docs/concept-of-operations.md shows: the OV-1, the service view and the worked CAD change."
+    },
+    {
       "pattern": ".gitignore",
       "reason": "Excludes Python bytecode. Repository hygiene, not standard content; a consumer's ignore rules are its own."
     }

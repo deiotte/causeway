@@ -268,7 +268,11 @@ wf_default = re.findall(r'^\s+default:\s*"([0-9.]+)"', read("templates/causeway-
 check("the install workflow offers the version in VERSION",
       wf_default == [version], f"workflow default {wf_default}, VERSION is {version}")
 # ADR 0080 split the website route out of the quickstart; both name the version.
-for door in ("docs/quickstart.md", "docs/install-from-the-website.md"):
+# The concept of operations names the version it was written against, so a
+# release that moves VERSION has to re-read it instead of leaving its counts
+# and claims describing an older standard.
+for door in ("docs/quickstart.md", "docs/install-from-the-website.md",
+             "docs/concept-of-operations.md"):
     door_versions = set(re.findall(r"\bv?(\d+\.\d+\.\d+)\b", read(door)))
     check(f"{door} names only the version in VERSION",
           door_versions == {version}, f"{door} names {sorted(door_versions)}, VERSION is {version}")

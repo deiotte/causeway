@@ -16,7 +16,7 @@ Causeway puts those answers beside the code, links them, and defines checks that
 
 ## Start here
 
-**The recommended way to use Causeway is a Claude Code session on your repository: follow [`docs/quickstart.md`](https://github.com/deiotte/causeway/blob/main/docs/quickstart.md).** Open a session on your repository (in the browser at claude.ai/code or in the Claude desktop app), tell it to use the repository and pin the Causeway standard, and merge the pull request it opens. From then on every session starts already knowing the standard and loads the procedures only when a task needs them, so you just say what you want to build. It takes about 15 minutes the first time and needs no terminal and no git on your machine. Using Codex, Cursor, Copilot, Gemini CLI or another agent instead? [`docs/install-from-the-website.md`](https://github.com/deiotte/causeway/blob/main/docs/install-from-the-website.md) installs the same signed release from the GitHub Actions tab. The rest of this page explains what Causeway is and what it does and does not establish.
+**The recommended way to use Causeway is a Claude Code session on your repository: follow [`docs/quickstart.md`](https://github.com/deiotte/causeway/blob/main/docs/quickstart.md).** Open a session on your repository (in the browser at claude.ai/code or in the Claude desktop app), tell it to use the repository and pin the Causeway standard, and merge the pull request it opens. From then on every session starts already knowing the standard and loads the procedures only when a task needs them, so you just say what you want to build. It takes about 15 minutes the first time and needs no terminal and no git on your machine. Using Codex, Cursor, Copilot, Gemini CLI or another agent instead? [`docs/install-from-the-website.md`](https://github.com/deiotte/causeway/blob/main/docs/install-from-the-website.md) installs the same signed release from the GitHub Actions tab. For the operational picture, who does what and how a change flows from request to signed baseline, read the [concept of operations](https://github.com/deiotte/causeway/blob/main/docs/concept-of-operations.md) and its OV-1. The rest of this page explains what Causeway is and what it does and does not establish.
 
 **Watch it first.** This five-minute video walks through the whole thing: connect your coding agent to GitHub, create a new repository, ask the agent to pin the latest Causeway release, and answer its first questions.
 
@@ -167,7 +167,7 @@ Review date: **2026-10-30**. Security-review baseline: [`5e74d00`](https://githu
 
 | Locally executed evidence | Result | What it supports |
 |---|---|---|
-| `tools/validate.py` | 1542 assertions passed | Internal agreement among the standard's artifacts and guarded references |
+| `tools/validate.py` | 1543 assertions passed | Internal agreement among the standard's artifacts and guarded references |
 | Bundle and adapter checks | Passed | Manifest reproduction and shipped skill pointers |
 | Setup parser, launch, HTTP, and file-write tests | 50 run; one expected skip, no failures | Covered loopback-origin checks, token handling, private atomic writes, `.env` git exclusion, and existing setup behavior |
 | Credential scan / release-authorization suites | 21 / 14 passed; no failures | Synthetic provider-shaped fixtures found in tree and history without echoing them; suppressions exact and named; only a stable release tag on main is authorized. The scan of this repository's tree and history found nothing. Repository settings that hold the signing key (ADR 0054) are not verifiable from a checkout |
@@ -185,7 +185,7 @@ Release signatures attest the declared contract bundle identity. The bundle dige
 | Path | Purpose |
 |---|---|
 | `AGENTS.md` | The rules card: engineering defaults and role obligations, numbered |
-| `docs/` | `quickstart.md`, the recommended way in through a Claude Code session; `install-from-the-website.md`, the Actions-tab install for other agents; `build-dna/`, the argument behind each rule, one file per section, and Build DNA's open items; and `version-of-record.md` |
+| `docs/` | `quickstart.md`, the recommended way in through a Claude Code session; `concept-of-operations.md`, the CONOPS with its OV-1, service view and a worked CAD change (diagrams in `conops/`); `install-from-the-website.md`, the Actions-tab install for other agents; `build-dna/`, the argument behind each rule, one file per section, and Build DNA's open items; and `version-of-record.md` |
 | `rules/` | Topic-specific engineering guidance |
 | `skills/` | Survey, Decision Spine, placement, policy references, and field-note methods |
 | `agents/` | Subagent instructions: an ADR author and a security reviewer |
